@@ -83,6 +83,7 @@ Done: CI, Docker build, docs, lint and test setup, the connection to LVA (periph
 - The hardware packages (`gpiod`, `hidapi`, `pyusb`, `spidev`) are the extra `hardware`: the Docker image installs them, `./script/setup --dev` does not. Unit tests replace them with fake modules in `sys.modules`. `lgpio`/`gpiozero` are not used, because `lgpio` does not build on x86 and `gpiod` works on the Raspberry Pi 3, 4 and 5 alike.
 - `--simulate-hardware` runs without the device. A real device type without its hardware exits at startup (`DriverError`).
 - The Docker image is **not** built locally by compose. `docker-compose.yml` pulls `ghcr.io/ohf-voice/linux-peripherals-controller:${LPC_IMAGE_TAG:-latest}` (dev file: `-pr` image, tag `nightly`).
+- The Compose files set no `container_name`, so every checkout or worktree is its own Compose project (named after its directory) with its own containers (`<project>-linux-peripherals-controller-1`) and volumes. Use `docker compose logs linux-peripherals-controller` instead of `docker logs`. LPC runs with `network_mode: host`, so to run two at the same time give each its own `PORT` and `CLIENT_NAME` in its `.env`.
 - `version.txt` and `version_githash.txt` are git-ignored and written by the Docker build workflows. Locally `get_version()` returns `unknown`.
 
 ## Documentation map

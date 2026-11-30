@@ -2,7 +2,6 @@
 services:
   # Linux Peripherals Controller
   linux-peripherals-controller:
-    container_name: linux-peripherals-controller
     image: "${LPC_IMAGE:-ghcr.io/ohf-voice/linux-peripherals-controller-pr}:${LPC_IMAGE_TAG:-nightly}"
     restart: unless-stopped
     # Host network, so "localhost" reaches the peripheral API (port 6055) of LVA
