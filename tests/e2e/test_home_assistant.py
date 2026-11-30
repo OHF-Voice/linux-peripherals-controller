@@ -27,7 +27,7 @@ async def test_lpc_is_an_esphome_device_with_its_entities(home_assistant: APICli
 
     assert info.name.startswith("lpc-")
     assert info.project_name == "Open Home Foundation.Linux Peripheral Controller"
-    assert [(type(e), e.name) for e in entities] == [(LightInfo, "LED"), (EventInfo, "Button"), (SwitchInfo, "Child Lock")]
+    assert [(type(e), e.name) for e in entities] == [(LightInfo, "LED"), (EventInfo, "Button"), (SwitchInfo, "Child lock")]
 
 
 async def test_light_and_child_lock_of_home_assistant_are_stored(lpc: LpcProcess, home_assistant: APIClient) -> None:

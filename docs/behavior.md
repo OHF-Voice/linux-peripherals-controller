@@ -179,13 +179,13 @@ The state comes from LVA. Without a connection to LVA, a press does nothing towa
 
 ## Child lock
 
-The child lock is a switch in Home Assistant (`Child Lock`). While it is on:
+The child lock is a switch in Home Assistant (`Child lock`). While it is on:
 
 - No button sends anything to LVA: no function (start listening, stop, mute, volume, timer stop) and no `button_pressed` for the sound. The child lock only concerns LVA.
 - Every press is still reported to Home Assistant.
 - The LEDs and everything that comes from LVA or Home Assistant are not affected.
 
-The state is stored (`--state-file`) and restored after a restart, off at the first start. LVA does not know about the child lock. LPC alone enforces it. Home Assistant shows the state, because the `Child Lock` switch has a state: it is on or off there, and follows a change from any side.
+The state is stored (`--state-file`) and restored after a restart, off at the first start. LVA does not know about the child lock. LPC alone enforces it. Home Assistant shows the state, because the `Child lock` switch has a state: it is on or off there, and follows a change from any side.
 
 ---
 
@@ -196,8 +196,8 @@ Some hardware can mute its microphone itself, with a switch or a button, and som
 | Type | Meaning | In Home Assistant |
 |------|---------|-------------------|
 | `none` | The device has no hardware mute. | No entity. |
-| `changeable` | The device has one that software can switch. | A switch (`Hardware Mute`): it shows the state and switches the hardware. |
-| `read_only` | The device has one that can only be read (for example a slide switch). | A binary sensor (`Hardware Mute`): the state only, it cannot be switched. |
+| `changeable` | The device has one that software can switch. | A switch (`Hardware mute`): it shows the state and switches the hardware. |
+| `read_only` | The device has one that can only be read (for example a slide switch). | A binary sensor (`Hardware mute`): the state only, it cannot be switched. |
 
 - **The device is always the authority.** LPC reads the state from the device, also right after a (re)connect to LVA and after startup. Neither LVA nor Home Assistant ever sets the state: they can only ask the hardware to switch (if it is `changeable`), and the state that Home Assistant and LVA see is the one the device reports afterwards.
 - **LPC offers the entity itself,** over ESPHome, as in the table. LVA creates no entity for it.
@@ -231,10 +231,12 @@ LPC is discovered by Home Assistant over mDNS as an ESPHome device, like LVA (`-
 |--------|------|-------|
 | `LED` | Light | On/off, color and brightness. Only if the device has LEDs. |
 | `<Button name>` | Event | One per button, whatever its role. Event types `single_press`, `double_press`, `triple_press`, `long_press`. |
-| `Child Lock` | Switch | See [Child lock](#child-lock). |
-| `Hardware Mute` | Switch or binary sensor | Only for a device with a hardware mute: a switch if it is `changeable`, a binary sensor (status only) if it is `read_only`. See [Hardware mute](#hardware-mute). |
+| `Child lock` | Switch | See [Child lock](#child-lock). |
+| `Hardware mute` | Switch or binary sensor | Only for a device with a hardware mute: a switch if it is `changeable`, a binary sensor (status only) if it is `read_only`. See [Hardware mute](#hardware-mute). |
 | `<Sensor name>` | Sensor, text sensor or binary sensor | One per sensor of the device type, see [Sensors](#sensors). |
 | `<Control name>` | Number | One per control of the device type, see [Controls](#controls). |
+
+A button, sensor or control is shown with the name its device type gives it (for example `USB-C voltage`), otherwise with its name in sentence case (`volume_up` becomes `Volume up`). This name only changes what Home Assistant shows: the object id of the entity is always built from the name of the button, sensor or control (`usb_c_voltage`).
 
 Entities are never reordered or removed once they exist (as in LVA), so Home Assistant keeps its history. The light state is stored and restored after a restart. Several Home Assistant clients can be connected at once, every change is sent to all of them. A button event is only sent after the first press, Home Assistant shows no event before.
 

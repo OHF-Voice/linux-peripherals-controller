@@ -106,12 +106,30 @@ class TestEntities:
             (LightEntity, 0, "led", "LED"),
             (ButtonEventEntity, 1, "talk", "Talk"),
             (ButtonEventEntity, 2, "volume_up", "Volume up"),
-            (SwitchEntity, 3, "child_lock", "Child Lock"),
+            (SwitchEntity, 3, "child_lock", "Child lock"),
             (SensorEntity, 4, "temperature", "Temperature"),
             (BinarySensorEntity, 5, "jack", "Jack"),
             (TextSensorEntity, 6, "firmware", "Firmware"),
             (NumberEntity, 7, "level", "Level"),
         ]
+
+    def test_display_names_of_the_device_type_are_used(self):
+        device_type = DeviceType(
+            name="named",
+            description="Device with display names",
+            buttons=(ButtonSpec("btn_a", ButtonRole.ACTION, display_name="Button A"),),
+            sensors=(SensorSpec("usb_c_voltage", interval=None, display_name="USB-C voltage"),),
+            controls=(ControlSpec("amp", 0, 20, display_name="Amplifier"),),
+        )
+        runner, _, _ = make_runner(device_type=device_type)
+        names = {e.object_id: e.name for e in runner.entities()}
+        assert (names["btn_a"], names["usb_c_voltage"], names["amp"]) == ("Button A", "USB-C voltage", "Amplifier")
+
+    @pytest.mark.parametrize("kind", [HardwareMuteType.CHANGEABLE, HardwareMuteType.READ_ONLY])
+    def test_hardware_mute_name(self, kind):
+        runner, _, _ = make_runner(hardware=HardwareMute(kind, False))
+        runner.open()
+        assert [e.name for e in runner.entities() if e.object_id == "hardware_mute"] == ["Hardware mute"]
 
     def test_no_light_without_leds(self):
         runner, _, _ = make_runner(device_type=get_device_type("jabra_speak_410"))

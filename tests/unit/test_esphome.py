@@ -62,7 +62,7 @@ class TestEntities:
 
     def test_switch_asks_its_owner_and_reports_its_state(self):
         state = {"on": False}
-        switch = SwitchEntity(2, "child_lock", "Child Lock", lambda: state["on"], lambda value: state.update(on=value), "mdi:lock")
+        switch = SwitchEntity(2, "child_lock", "Child lock", lambda: state["on"], lambda value: state.update(on=value), "mdi:lock")
         assert switch.handle_command(SwitchCommandRequest(key=2, state=True)) == [SwitchStateResponse(key=2, state=True)]
 
     def test_binary_sensor_is_unknown_until_set(self):
@@ -73,7 +73,7 @@ class TestEntities:
         assert (sensor.list_response().device_class, sensor.list_response().entity_category) == ("plug", 2)
 
     def test_text_sensor_is_unknown_until_set(self):
-        sensor = TextSensorEntity(5, "xmos_firmware", "Xmos firmware", diagnostic=True)
+        sensor = TextSensorEntity(5, "xmos_firmware", "XMOS firmware", diagnostic=True)
         assert sensor.state_responses() == [TextSensorStateResponse(key=5, missing_state=True)]
         sensor.value = "v1.2.0"
         assert sensor.state_responses() == [TextSensorStateResponse(key=5, state="v1.2.0")]
@@ -144,7 +144,7 @@ class TestWithTheClientOfHomeAssistant:
         entities = [
             LightEntity(0, "led", "LED", LightState(), MagicMock()),
             ButtonEventEntity(1, "button", "Button"),
-            SwitchEntity(2, "child_lock", "Child Lock", lambda: state["locked"], lambda value: state.update(locked=value), "mdi:lock"),
+            SwitchEntity(2, "child_lock", "Child lock", lambda: state["locked"], lambda value: state.update(locked=value), "mdi:lock"),
             NumberEntity(3, "amplifier_level", "Amplifier level", 0, 20, 1, "", lambda value: state.update(level=value) or value),
         ]
         server = HomeAssistantServer(INFO, entities, noise_psk)

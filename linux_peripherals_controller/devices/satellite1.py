@@ -42,9 +42,9 @@ DEVICE_TYPE = DeviceType(
         SensorSpec("humidity", SENSOR_INTERVAL_SECONDS, "%", "humidity"),
         SensorSpec("illuminance", SENSOR_INTERVAL_SECONDS, "lx", "illuminance"),
         SensorSpec("line_out_jack", None, device_class="plug", kind=SensorKind.BINARY),
-        SensorSpec("usb_c_voltage", SENSOR_INTERVAL_SECONDS, "V", "voltage", diagnostic=True),
-        SensorSpec("usb_c_current", SENSOR_INTERVAL_SECONDS, "A", "current", diagnostic=True),
-        SensorSpec("xmos_firmware", None, kind=SensorKind.TEXT, diagnostic=True),
+        SensorSpec("usb_c_voltage", SENSOR_INTERVAL_SECONDS, "V", "voltage", diagnostic=True, display_name="USB-C voltage"),
+        SensorSpec("usb_c_current", SENSOR_INTERVAL_SECONDS, "A", "current", diagnostic=True, display_name="USB-C current"),
+        SensorSpec("xmos_firmware", None, kind=SensorKind.TEXT, diagnostic=True, display_name="XMOS firmware"),
     ),
     controls=(ControlSpec("amplifier_level", 0, AMP_LEVEL_MAX),),
 )

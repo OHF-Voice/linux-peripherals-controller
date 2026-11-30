@@ -27,11 +27,15 @@ class LedSpec:
 
 @dataclass(frozen=True)
 class ButtonSpec:
-    """A button of a device, with the role it has by default."""
+    """
+    A button of a device, with the role it has by default.
+    :param display_name: Name in Home Assistant. None builds it from ``name`` (``volume_up`` becomes ``Volume up``).
+    """
 
     name: str
     role: ButtonRole
     pin: Optional[int] = None
+    display_name: Optional[str] = None
 
 
 class SensorKind(StrEnum):
@@ -51,6 +55,7 @@ class SensorSpec:
     :param device_class: Device class in Home Assistant, for example ``temperature``.
     :param kind: A number, a text or on/off.
     :param diagnostic: True for a value about the device itself (firmware, power), shown under Diagnostic in Home Assistant.
+    :param display_name: Name in Home Assistant. None builds it from ``name`` (``line_out_jack`` becomes ``Line out jack``).
     """
 
     name: str
@@ -59,6 +64,7 @@ class SensorSpec:
     device_class: str = ""
     kind: SensorKind = SensorKind.NUMBER
     diagnostic: bool = False
+    display_name: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -66,6 +72,7 @@ class ControlSpec:
     """
     A setting of the hardware that Home Assistant can change, a number from ``minimum`` to ``maximum`` in ``step``.
     :param unit: Unit of the value in Home Assistant.
+    :param display_name: Name in Home Assistant. None builds it from ``name`` (``amplifier_level`` becomes ``Amplifier level``).
     """
 
     name: str
@@ -73,6 +80,7 @@ class ControlSpec:
     maximum: float
     step: float = 1.0
     unit: str = ""
+    display_name: Optional[str] = None
 
 
 @dataclass(frozen=True)
