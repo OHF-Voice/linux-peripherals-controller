@@ -1,4 +1,4 @@
-"""ReSpeaker 2-Mics Pi HAT v2.0 (TLV320AIC3x codec): 3 APA102 LEDs and one button, like v1.
+"""ReSpeaker 2-Mics Pi HAT v2.0 (TLV320AIC3x codec): 3 APA102 LEDs and one button.
 
 LVA has no example for this board. Seeed's wiki for v2.0 names the same user button on GPIO 17 and APA102 LEDs on SPI ("each
 on-board APA102 LED has an additional driver chip"), and says the layout of v1 and v2 "remains basically the same". Only the audio
@@ -7,15 +7,15 @@ codec differs, which is not LPC's business. The LED count of 3 is taken from v1,
 
 from __future__ import annotations
 
-import dataclasses
-
+from ..button_roles import ButtonRole
+from ..device_types import ButtonSpec, DeviceType, LedSpec
 from .base import BaseDevice
-from .respeaker_2mic_v1 import DEVICE_TYPE as V1_DEVICE_TYPE
 
-DEVICE_TYPE = dataclasses.replace(
-    V1_DEVICE_TYPE,
+DEVICE_TYPE = DeviceType(
     name="respeaker_2mic_v2",
     description="ReSpeaker 2-Mic Pi HAT v2.0 with TLV320AIC3x codec: 3 APA102 LEDs on SPI0 and one button on GPIO 17",
+    leds=LedSpec("apa102", 3, {"spi_bus": 0, "spi_device": 0, "spi_speed_hz": 8_000_000}),
+    buttons=(ButtonSpec("button", ButtonRole.ACTION, pin=17),),
 )
 
 
