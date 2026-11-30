@@ -109,6 +109,9 @@ class TestBaseDevice:
         assert "cannot switch a hardware mute" in caplog.text
         assert device.read_sensor("temperature") is None
 
+    def test_no_entities_of_its_own_by_default(self):
+        assert not BaseDevice(resolved("respeaker_2mic_v1"), fake_drivers()).entities(5)
+
     def test_report_hardware_mute_calls_the_callback(self):
         device = BaseDevice(resolved("respeaker_2mic_v1"), fake_drivers())
         on_hardware_mute = MagicMock()

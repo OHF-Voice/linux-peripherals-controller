@@ -97,7 +97,7 @@ class DeviceRunner:
         """
         Create the entities for Home Assistant. Call it once, after ``open()``.
         :return: The light (if the device has LEDs), an event per button, the child lock, the hardware mute (if the device has one),
-        a sensor per sensor and a number per control, in this order.
+        a sensor per sensor, a number per control and the entities of the device itself, in this order.
         """
         entities: List[Entity] = []
         if self.device.device.device_type.leds is not None:
@@ -125,6 +125,7 @@ class DeviceRunner:
             )
             self._control_entities[control.name] = control_entity
             entities.append(control_entity)
+        entities.extend(self.device.entities(len(entities)))
         return entities
 
     def attach(self, controller: Controller, home_assistant: HomeAssistantServer) -> None:

@@ -11,6 +11,7 @@ does differently, for example:
 - ``hardware_mute`` / ``switch_hardware_mute()``: a microphone mute of the hardware.
 - ``read_sensor()`` / ``report_sensor()``: the sensors of the device type, read at their interval or reported by the device.
 - ``read_control()`` / ``set_control()``: the settings of the hardware that Home Assistant can change.
+- ``entities()``: entities of its own in Home Assistant, for something only this device has.
 
 Everything runs on the event loop. A device reports a button, its hardware mute and a changed sensor through ``DeviceCallbacks``.
 """
@@ -19,12 +20,13 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from typing import Callable, Optional, Union
+from typing import Callable, List, Optional, Union
 
 from ..animation import DisplayState, is_animated, render, scene_for
 from ..button_roles import ButtonAction, decide_button_action, detection_for_role
 from ..device_setup import ResolvedButton, ResolvedDevice
 from ..drivers import Closable, DriverError, Drivers, LedStrip
+from ..esphome.entities import Entity
 from ..hardware_mute import HardwareMute
 from ..lva_status import LvaStatus
 from ..press_detection import DetectionConfig
@@ -185,6 +187,14 @@ class BaseDevice:
         """
         _LOGGER.warning("The device type %s cannot change '%s'", self.device.device_type.name, name)
         return self.read_control(name)
+
+    def entities(self, first_key: int) -> List[Entity]:
+        """
+        Entities of the device itself for Home Assistant, listed after all others. Called once, after ``open()``.
+        :param first_key: The key of the first entity, the next ones count up from it.
+        :return: The entities, never reordered or removed once released. By default none.
+        """
+        return []
 
     def report_button(self, name: str, down: bool) -> None:
         """
