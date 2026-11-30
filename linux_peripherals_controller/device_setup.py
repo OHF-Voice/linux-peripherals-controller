@@ -25,6 +25,7 @@ class ResolvedButton:
     name: str
     role: ButtonRole
     pin: Optional[int]
+    display_name: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -37,6 +38,7 @@ class ResolvedSensor:
     device_class: str = ""
     kind: SensorKind = SensorKind.NUMBER
     diagnostic: bool = False
+    display_name: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -71,7 +73,7 @@ def resolve_device(device_type: DeviceType, config: DeviceConfig, source: str = 
         device_type=device_type,
         brightness=DEFAULT_BRIGHTNESS if config.brightness is None else config.brightness,
         buttons=tuple(_resolve_button(spec, config) for spec in device_type.buttons),
-        sensors=tuple(ResolvedSensor(s.name, _sensor_interval(s.name, s.interval, config), s.unit, s.device_class, s.kind, s.diagnostic) for s in device_type.sensors),
+        sensors=tuple(ResolvedSensor(s.name, _sensor_interval(s.name, s.interval, config), s.unit, s.device_class, s.kind, s.diagnostic, s.display_name) for s in device_type.sensors),
         colors=colors,
         patterns=patterns,
     )
@@ -80,8 +82,8 @@ def resolve_device(device_type: DeviceType, config: DeviceConfig, source: str = 
 def _resolve_button(spec: ButtonSpec, config: DeviceConfig) -> ResolvedButton:
     own = config.buttons.get(spec.name)
     if own is None:
-        return ResolvedButton(spec.name, spec.role, spec.pin)
-    return ResolvedButton(spec.name, spec.role if own.role is None else own.role, spec.pin if own.pin is None else own.pin)
+        return ResolvedButton(spec.name, spec.role, spec.pin, spec.display_name)
+    return ResolvedButton(spec.name, spec.role if own.role is None else own.role, spec.pin if own.pin is None else own.pin, spec.display_name)
 
 
 def _sensor_interval(name: str, default: Optional[float], config: DeviceConfig) -> Optional[float]:

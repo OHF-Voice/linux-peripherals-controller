@@ -57,12 +57,12 @@ The Satellite1 HAT is driven through `satellite1d`, the daemon of the [Satellite
 | `humidity` | number, % | every 60 s | sensor |
 | `illuminance` | number, lx | every 60 s | sensor |
 | `line_out_jack` | on/off | at startup, then when the daemon reports a change | binary sensor (plug) |
-| `usb_c_voltage` | number, V | every 60 s | sensor, Diagnostic. Unknown without a USB-C power contract. |
-| `usb_c_current` | number, A | every 60 s | sensor, Diagnostic. Unknown without a USB-C power contract. |
-| `xmos_firmware` | text | at startup | text sensor, Diagnostic |
+| `usb_c_voltage` | number, V | every 60 s | sensor `USB-C voltage`, Diagnostic. Unknown without a USB-C power contract. |
+| `usb_c_current` | number, A | every 60 s | sensor `USB-C current`, Diagnostic. Unknown without a USB-C power contract. |
+| `xmos_firmware` | text | at startup | text sensor `XMOS firmware`, Diagnostic |
 
 - Control `amplifier_level`: the gain of the speaker amplifier, 0 to 20, a number entity in Home Assistant. Read at startup, kept by the daemon.
-- The microphone mute switch of the HAT is its hardware mute, of the type `read_only`: a `Hardware Mute` binary sensor in Home Assistant, and LVA is told about it (see [behavior.md](behavior.md#hardware-mute)).
+- The microphone mute switch of the HAT is its hardware mute, of the type `read_only`: a `Hardware mute` binary sensor in Home Assistant, and LVA is told about it (see [behavior.md](behavior.md#hardware-mute)).
 
 ## Device configuration
 

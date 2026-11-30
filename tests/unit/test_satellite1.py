@@ -239,6 +239,10 @@ class TestDevice:
         ]
         assert [(c.name, c.minimum, c.maximum, c.step) for c in device_type.controls] == [("amplifier_level", 0, 20, 1.0)]
 
+    def test_display_names(self):
+        named = {s.name: s.display_name for s in get_device_type("satellite1").sensors if s.display_name}
+        assert named == {"usb_c_voltage": "USB-C voltage", "usb_c_current": "USB-C current", "xmos_firmware": "XMOS firmware"}
+
     def test_the_daemon_is_the_led_strip_and_a_press_is_a_click(self):
         device, drivers = self.make()
         on_button = MagicMock()

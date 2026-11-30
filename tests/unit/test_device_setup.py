@@ -12,8 +12,8 @@ from linux_peripherals_controller.display import DisplayFunction
 TYPE = DeviceType(
     name="test",
     description="a test device",
-    buttons=(ButtonSpec("main", ButtonRole.ACTION, pin=17), ButtonSpec("side", ButtonRole.USER)),
-    sensors=(SensorSpec("temperature", 30.0),),
+    buttons=(ButtonSpec("main", ButtonRole.ACTION, pin=17, display_name="Main button"), ButtonSpec("side", ButtonRole.USER)),
+    sensors=(SensorSpec("temperature", 30.0, display_name="Room temperature"),),
     colors={DisplayFunction.LISTENING: Color(1, 1, 1)},
     patterns={DisplayFunction.LISTENING: PatternName.SOLID},
 )
@@ -92,6 +92,9 @@ class TestButtons:
     def test_the_order_of_the_device_type_is_kept(self):
         assert [b.name for b in resolve().buttons] == ["main", "side"]
 
+    def test_display_name_of_the_device_type_is_kept(self):
+        assert [b.display_name for b in resolve(DeviceConfig(buttons={"main": ButtonConfig(pin=26)})).buttons] == ["Main button", None]
+
 
 class TestSensors:
     def test_default_interval(self):
@@ -102,6 +105,9 @@ class TestSensors:
 
     def test_sensor_without_interval_keeps_the_default(self):
         assert resolve(DeviceConfig(sensors={"temperature": SensorConfig()})).sensors[0].interval == 30.0
+
+    def test_display_name_of_the_device_type_is_kept(self):
+        assert resolve(DeviceConfig(sensors={"temperature": SensorConfig(5.0)})).sensors[0].display_name == "Room temperature"
 
     def test_unknown_sensor_is_refused(self):
         with pytest.raises(DeviceConfigError, match="sensors.humidity: the device type test has no sensor"):

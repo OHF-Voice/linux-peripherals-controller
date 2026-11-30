@@ -103,15 +103,15 @@ class DeviceRunner:
         if self.device.device.device_type.leds is not None:
             entities.append(LightEntity(len(entities), "led", "LED", self.light, self.set_light))
         for button in self.device.device.buttons:
-            entity = ButtonEventEntity(len(entities), _object_id(button.name), _display_name(button.name))
+            entity = ButtonEventEntity(len(entities), _object_id(button.name), _display_name(button.name, button.display_name))
             self._button_entities[button.name] = entity
             entities.append(entity)
-        entities.append(SwitchEntity(len(entities), "child_lock", "Child Lock", lambda: self.child_lock, self.set_child_lock, "mdi:lock"))
+        entities.append(SwitchEntity(len(entities), "child_lock", "Child lock", lambda: self.child_lock, self.set_child_lock, "mdi:lock"))
         kind = entity_for(self._hardware_mute)
         if kind == HardwareMuteEntity.SWITCH:
-            self._hardware_mute_entity = SwitchEntity(len(entities), "hardware_mute", "Hardware Mute", lambda: self._hardware_mute.muted, self.request_hardware_mute, "mdi:microphone-off")
+            self._hardware_mute_entity = SwitchEntity(len(entities), "hardware_mute", "Hardware mute", lambda: self._hardware_mute.muted, self.request_hardware_mute, "mdi:microphone-off")
         elif kind == HardwareMuteEntity.BINARY_SENSOR:
-            self._hardware_mute_entity = BinarySensorEntity(len(entities), "hardware_mute", "Hardware Mute", "mdi:microphone-off", diagnostic=True)
+            self._hardware_mute_entity = BinarySensorEntity(len(entities), "hardware_mute", "Hardware mute", "mdi:microphone-off", diagnostic=True)
             self._hardware_mute_entity.value = self._hardware_mute.muted
         if self._hardware_mute_entity is not None:
             entities.append(self._hardware_mute_entity)
@@ -121,7 +121,7 @@ class DeviceRunner:
             entities.append(sensor_entity)
         for control in self.device.device.device_type.controls:
             control_entity = NumberEntity(
-                len(entities), _object_id(control.name), _display_name(control.name), control.minimum, control.maximum, control.step, control.unit, self._control_setter(control)
+                len(entities), _object_id(control.name), _display_name(control.name, control.display_name), control.minimum, control.maximum, control.step, control.unit, self._control_setter(control)
             )
             self._control_entities[control.name] = control_entity
             entities.append(control_entity)
@@ -260,7 +260,7 @@ class DeviceRunner:
 
 
 def _sensor_entity(key: int, sensor: ResolvedSensor) -> ValueEntity:
-    object_id, name = _object_id(sensor.name), _display_name(sensor.name)
+    object_id, name = _object_id(sensor.name), _display_name(sensor.name, sensor.display_name)
     if sensor.kind == SensorKind.TEXT:
         return TextSensorEntity(key, object_id, name, sensor.diagnostic)
     if sensor.kind == SensorKind.BINARY:
@@ -281,5 +281,6 @@ def _object_id(name: str) -> str:
     return re.sub(r"[^a-z0-9_]+", "_", name.lower()).strip("_") or "entity"
 
 
-def _display_name(name: str) -> str:
-    return name.replace("_", " ").capitalize()
+def _display_name(name: str, display_name: Optional[str]) -> str:
+    """The name in Home Assistant: ``display_name`` if the device type sets one, else ``name`` in sentence case."""
+    return display_name or name.replace("_", " ").capitalize()
