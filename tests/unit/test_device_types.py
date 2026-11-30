@@ -1,11 +1,17 @@
 """Unit tests for the device types: device_types.py and the registry in devices/__init__.py."""
 
+import ast
+from pathlib import Path
+
 import pytest
 
+from linux_peripherals_controller import devices
 from linux_peripherals_controller.button_roles import ButtonRole
 from linux_peripherals_controller.device_types import UnknownDeviceType
 from linux_peripherals_controller.devices import DEVICE_FILES, DEVICE_TYPES, get_device_type, known_device_types
 from linux_peripherals_controller.display import DisplayFunction
+
+DEVICES_DIR = Path(devices.__file__).parent
 
 
 class TestRegistry:
@@ -28,6 +34,13 @@ class TestRegistry:
 
     def test_every_device_file_is_a_device_type(self):
         assert sorted(DEVICE_FILES) == sorted(DEVICE_TYPES)
+
+    @pytest.mark.parametrize("name", sorted(DEVICE_FILES))
+    def test_device_file_imports_no_other_device_file(self, name):
+        tree = ast.parse((DEVICES_DIR / f"{name}.py").read_text(encoding="utf-8"))
+        imported = {alias.name for node in ast.walk(tree) if isinstance(node, ast.ImportFrom) and node.level == 1 for alias in node.names}
+        imported |= {node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom) and node.level == 1 and node.module}
+        assert not imported & set(DEVICE_FILES)
 
 
 class TestEveryDeviceType:

@@ -1,8 +1,9 @@
 """The device types LPC knows. Every device type is one file in this folder, named like the device type.
 
 A device file has ``DEVICE_TYPE`` (the description of the hardware, see ``device_types.py``) and a ``Device`` class derived from
-``BaseDevice`` (``base.py``), which runs the hardware and can do things of its own. A new device type is a new file and a line in
-``DEVICE_FILES``.
+``BaseDevice`` (``base.py``), which runs the hardware and can do things of its own. A device file writes out its whole
+``DEVICE_TYPE`` and imports no other device file, also when two devices are alike, so a change to one device never changes another.
+A new device type is a new file and a line in ``DEVICE_FILES``.
 """
 
 from __future__ import annotations
