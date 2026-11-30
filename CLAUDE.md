@@ -84,7 +84,7 @@ Done: CI, Docker build, docs, lint and test setup, the connection to LVA (periph
 - `--simulate-hardware` runs without the device. A real device type without its hardware exits at startup (`DriverError`).
 - The Docker image is **not** built locally by compose. `docker-compose.yml` pulls `ghcr.io/ohf-voice/linux-peripherals-controller:${LPC_IMAGE_TAG:-latest}` (dev file: `-pr` image, tag `nightly`).
 - The Compose files set no `container_name`, so every checkout or worktree is its own Compose project (named after its directory) with its own containers (`<project>-linux-peripherals-controller-1`) and volumes. Use `docker compose logs linux-peripherals-controller` instead of `docker logs`. LPC runs with `network_mode: host`, so to run two at the same time give each its own `PORT` and `CLIENT_NAME` in its `.env`.
-- `version.txt` and `version_githash.txt` are git-ignored and written by the Docker build workflows. Locally `get_version()` returns `unknown`.
+- `version.txt` and `version_githash.txt` are committed with the content `placeholder` (the Dockerfile copies them) and stay in `.gitignore`. The Docker build workflows overwrite them, never commit those changes. Locally `get_version()` returns `placeholder`.
 
 ## Documentation map
 
