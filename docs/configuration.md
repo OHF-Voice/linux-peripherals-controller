@@ -35,10 +35,10 @@ Every device type is one file in `linux_peripherals_controller/devices/`, named 
 | `respeaker_2mic_v2` | ReSpeaker 2-Mic Pi HAT v2.0 (TLV320AIC3x codec) | 3 APA102 on SPI0 (`/dev/spidev0.0`) | `button` on GPIO 17 (`action`) |
 | `respeaker_4mic` | ReSpeaker 4-Mic Array HAT (AC108 codec) | 12 APA102 on SPI0 (`/dev/spidev0.1`), powered by GPIO 5 | none |
 | `respeaker_xvf3000` | ReSpeaker USB Mic Array v2.0 with XMOS XVF3000 (USB `2886:0018`) | 12, set over USB | none |
-| `jabra_speak_410` | Jabra Speak 410 (USB, vendor `0b0e`) | fixed states over HID: green, red, flashing, partly flashing | `call` (`action`), `mute` (`mute`), `volume_up`, `volume_down` |
+| `jabra_speak_410` | Jabra Speak 410 (USB, vendor `0b0e`) | fixed states over HID: three green, three green blinking, two green and one blinking, flashing, all red | `call` (`action`), `mute` (`mute`), `volume_up`, `volume_down` |
 | `satellite1` | Satellite1 HAT (FutureProofHomes), through `satellite1d` | 24, set through the daemon | `action` (`action`), `volume_up`, `volume_down` |
 
-The Jabra Speak 410 has no colored LEDs, so `[colors]`, `[patterns]` and `brightness` do not change it, and there is no `LED` light in Home Assistant. It shows: listening green, wake word, thinking and a ringing timer flashing, a reply or an announcement partly flashing, muted red, an error and a lost connection blinking red, everything else off.
+The Jabra Speak 410 has no colored LEDs, so `[colors]`, `[patterns]` and `brightness` do not change it, and there is no `LED` light in Home Assistant. It cannot light its whole ring green, at most three LEDs. It shows: listening three LEDs green, the wake word, a reply and an announcement the three blinking, thinking two green and one blinking, a ringing timer flashing, muted the whole ring red, an error and a lost connection blinking red, everything else off. Home Assistant gets a switch per LED bit to try the states on the device, see [behavior.md](behavior.md#entities-of-a-device).
 
 A button without a GPIO pin of its own (the Jabra, the Satellite1) is read by its device file, so `pin` in the device configuration does not apply to it.
 

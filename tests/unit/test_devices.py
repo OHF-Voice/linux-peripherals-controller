@@ -11,7 +11,18 @@ from linux_peripherals_controller.device_config import DeviceConfig
 from linux_peripherals_controller.device_setup import resolve_device
 from linux_peripherals_controller.devices import DEVICE_TYPES, create_device, get_device_type
 from linux_peripherals_controller.devices.base import BaseDevice, DeviceCallbacks
-from linux_peripherals_controller.devices.jabra_speak_410 import LED_FLASHING, LED_HOLD, LED_OFF_HOOK, LED_RED, JabraInputs, decode_report, led_report
+from linux_peripherals_controller.devices.jabra_speak_410 import (
+    LED_FLASHING,
+    LED_GREEN_BLINKING,
+    LED_GREEN_PARTLY_BLINKING,
+    LED_HOLD,
+    LED_OFF_HOOK,
+    LED_RED,
+    LED_SPEAKER,
+    JabraInputs,
+    decode_report,
+    led_report,
+)
 from linux_peripherals_controller.display import DisplayFunction
 from linux_peripherals_controller.drivers import DriverError, Drivers
 from linux_peripherals_controller.hardware_mute import HardwareMute
@@ -183,9 +194,11 @@ class TestJabraLeds:
         "function,bits",
         [
             (None, 0),
+            (DisplayFunction.WAKE_WORD, LED_GREEN_BLINKING),
             (DisplayFunction.LISTENING, LED_OFF_HOOK),
-            (DisplayFunction.THINKING, LED_FLASHING),
-            (DisplayFunction.TTS, LED_HOLD),
+            (DisplayFunction.THINKING, LED_GREEN_PARTLY_BLINKING),
+            (DisplayFunction.TTS, LED_GREEN_BLINKING),
+            (DisplayFunction.ANNOUNCE, LED_GREEN_BLINKING),
             (DisplayFunction.MUTED, LED_RED),
             (DisplayFunction.TIMER_RINGING, LED_FLASHING),
         ],
@@ -216,6 +229,49 @@ class TestJabraLeds:
         device.close()
         hid.write.assert_called_with((3, 0, 0))
         hid.close.assert_called_once()
+
+    def test_switched_bits_replace_the_display_function(self):
+        display = DisplayState(DisplayFunction.PIPELINE_ERROR, None, LightState(), started_at=1.0)
+        assert led_report(display, 1.3, LED_HOLD | LED_SPEAKER) == (3, LED_HOLD | LED_SPEAKER, 0)
+        assert led_report(display, 1.3, 0) == (3, 0, 0)
+
+    def test_a_switch_per_led_bit_without_ringer(self):
+        device = create_device(resolved("jabra_speak_410"), fake_drivers())
+        switches = device.entities(7)
+        assert [(e.key, e.object_id, e.name) for e in switches] == [
+            (7, "led_off_hook", "LED off hook"),
+            (8, "led_speaker", "LED speaker"),
+            (9, "led_mute", "LED mute"),
+            (10, "led_ring", "LED ring"),
+            (11, "led_hold", "LED hold"),
+            (12, "led_microphone", "LED microphone"),
+        ]
+
+    def test_switches_replace_the_display_until_all_are_off(self):
+        from aioesphomeapi.api_pb2 import SwitchCommandRequest, SwitchStateResponse  # type: ignore[attr-defined]
+
+        drivers = fake_drivers()
+        device = create_device(resolved("jabra_speak_410"), drivers)
+        device.open(DeviceCallbacks())
+        hid = drivers.hid.return_value
+        off_hook, _, _, _, hold, _ = device.entities(0)
+        device.draw(DisplayState(DisplayFunction.MUTED, None, LightState()), 0.0)
+        off_hook.handle_command(SwitchCommandRequest(key=off_hook.key, state=True))
+        assert hold.handle_command(SwitchCommandRequest(key=hold.key, state=True)) == [SwitchStateResponse(key=hold.key, state=True)]
+        hid.write.assert_called_with((3, LED_GREEN_PARTLY_BLINKING, 0))
+        device.draw(DisplayState(DisplayFunction.LISTENING, None, LightState()), 0.0)
+        hid.write.assert_called_with((3, LED_GREEN_PARTLY_BLINKING, 0))
+        off_hook.handle_command(SwitchCommandRequest(key=off_hook.key, state=False))
+        hid.write.assert_called_with((3, LED_HOLD, 0))
+        hold.handle_command(SwitchCommandRequest(key=hold.key, state=False))
+        hid.write.assert_called_with((3, LED_OFF_HOOK, 0))
+        assert hold.state_responses() == [SwitchStateResponse(key=hold.key, state=False)]
+
+    def test_switches_log_the_bits(self, caplog):
+        device = create_device(resolved("jabra_speak_410"), fake_drivers())
+        with caplog.at_level("DEBUG"):
+            device.switch_led_bit(LED_SPEAKER, True)
+        assert "LED bits switched in Home Assistant: 0x02" in caplog.text
 
     def test_buttons_keep_their_roles(self):
         roles = {b.name: b.role for b in resolved("jabra_speak_410").buttons}
