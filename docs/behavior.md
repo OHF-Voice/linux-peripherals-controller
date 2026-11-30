@@ -2,7 +2,7 @@
 
 This page describes what Linux Peripheral Controller (LPC) does, from the user's point of view. It is the source of truth for the behavior of LPC: code changes follow it, and a change of the behavior updates it.
 
-> **Status:** implemented as described here. The drivers and device types were written from the examples of LVA and the vendor sources and were not tried on the hardware yet. Only the Satellite1 HAT has a hardware mute (its microphone mute switch), sensors and controls.
+> **Status:** implemented as described here. The drivers and device types were written from the examples of LVA and the vendor sources and were not tried on the hardware yet, except the LED bits of the Jabra Speak 410. Only the Satellite1 HAT has a hardware mute (its microphone mute switch), sensors and controls.
 
 ---
 
@@ -17,6 +17,7 @@ This page describes what Linux Peripheral Controller (LPC) does, from the user's
 - [Hardware mute](#hardware-mute)
 - [Sensors](#sensors)
 - [Controls](#controls)
+- [Entities of a device](#entities-of-a-device)
 - [Home Assistant](#home-assistant)
 - [Bridge to LVA](#bridge-to-lva)
 - [Startup and errors](#startup-and-errors)
@@ -223,6 +224,14 @@ A device type can have settings of its hardware that Home Assistant changes, for
 
 ---
 
+## Entities of a device
+
+A device file can add entities of its own to Home Assistant, for something only this device has. They come after all other entities.
+
+**Jabra Speak 410.** One switch per LED bit of the device (`LED off hook`, `LED speaker`, `LED mute`, `LED ring`, `LED hold`, `LED microphone`, under Configuration), to try the LED states on the device. LPC does not store them: after a restart every one is off. While at least one of them is on, the LEDs show exactly the bits that are switched on, and the display functions are not shown. When the last one is switched off, the display function returns. The `ringer` bit has no switch, because it plays a ring tone on the device.
+
+---
+
 ## Home Assistant
 
 LPC is discovered by Home Assistant over mDNS as an ESPHome device, like LVA (`--port`, default `6054`, so it does not clash with LVA on `6053`; `--enable-encryption` works as for LVA; `--enable-zeroconf 0` announces nothing, then LPC is added by hand). Its name is `--name`, by default `lpc-` and the MAC address. Home Assistant shows it as `LPC - ` and the MAC address (lower case, without colons, for example `LPC - aabbccddeeff`), like LVA shows itself as `LVA - <MAC>`. `--name` does not change this name. The MAC address is the one of `--mac-address`, otherwise the one of the network interface with the default route, as in LVA. It stays the same across restarts, so Home Assistant keeps the device. Without `--mac-address` and without a MAC address on that interface, LPC logs an error and exits; it never makes one up. It is a separate device from LVA, with these entities:
@@ -235,6 +244,7 @@ LPC is discovered by Home Assistant over mDNS as an ESPHome device, like LVA (`-
 | `Hardware mute` | Switch or binary sensor | Only for a device with a hardware mute: a switch if it is `changeable`, a binary sensor (status only) if it is `read_only`. See [Hardware mute](#hardware-mute). |
 | `<Sensor name>` | Sensor, text sensor or binary sensor | One per sensor of the device type, see [Sensors](#sensors). |
 | `<Control name>` | Number | One per control of the device type, see [Controls](#controls). |
+| Entities of the device | Any | Only for a device that has some, see [Entities of a device](#entities-of-a-device). |
 
 A button, sensor or control is shown with the name its device type gives it (for example `USB-C voltage`), otherwise with its name in sentence case (`volume_up` becomes `Volume up`). This name only changes what Home Assistant shows: the object id of the entity is always built from the name of the button, sensor or control (`usb_c_voltage`).
 

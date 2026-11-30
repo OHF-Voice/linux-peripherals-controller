@@ -319,6 +319,16 @@ class TestControls:
         assert "'level' cannot be read" in caplog.text
 
 
+class TestEntitiesOfTheDevice:
+    def test_come_after_all_others(self):
+        runner, device, _ = make_runner()
+        own = SwitchEntity(0, "own", "Own", lambda: False, lambda on: None, "")
+        device.entities = MagicMock(return_value=[own])
+        entities = runner.entities()
+        device.entities.assert_called_once_with(8)
+        assert entities[-1] is own and len(entities) == 9
+
+
 class TestWithARealDevice:
     async def test_simulated_2mic_opens_and_closes(self):
         device = create_device(resolve_device(get_device_type("respeaker_2mic_v1"), DeviceConfig()), Drivers(simulated=True))
