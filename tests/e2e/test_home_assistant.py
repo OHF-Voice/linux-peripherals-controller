@@ -30,11 +30,11 @@ async def test_lpc_is_an_esphome_device_with_its_entities(home_assistant: APICli
     assert [(type(e), e.name) for e in entities] == [(LightInfo, "LED"), (EventInfo, "Button"), (SwitchInfo, "Child lock")]
 
 
-async def test_lpc_shows_its_full_name_with_the_lpc_prefix(home_assistant: APIClient) -> None:
-    """Home Assistant shows LPC as "LPC - Linux Peripheral Controller"."""
+async def test_lpc_shows_its_name_with_the_lpc_prefix_and_its_mac(home_assistant: APIClient) -> None:
+    """Home Assistant shows LPC as "LPC - <MAC>", the MAC in lower case and without colons."""
     info = await home_assistant.device_info()
 
-    assert info.friendly_name == "LPC - Linux Peripheral Controller"
+    assert info.friendly_name == f"LPC - {info.mac_address.replace(':', '').lower()}"
 
 
 async def test_light_and_child_lock_of_home_assistant_are_stored(lpc: LpcProcess, home_assistant: APIClient) -> None:

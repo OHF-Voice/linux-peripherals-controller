@@ -71,8 +71,9 @@ async def _serve(args: argparse.Namespace, resolved: ResolvedDevice, noise_psk: 
         raise SystemExit(1) from exc
 
     mac_address = _mac_address()
-    name = args.name or f"lpc-{mac_address.replace(':', '')}"
-    info = DeviceInfo(name, "LPC - Linux Peripheral Controller", mac_address, resolved.device_type.description, get_version(), get_esphome_version())
+    mac_address_clean = mac_address.replace(":", "")
+    name = args.name or f"lpc-{mac_address_clean}"
+    info = DeviceInfo(name, f"LPC - {mac_address_clean}", mac_address, resolved.device_type.description, get_version(), get_esphome_version())
     server = HomeAssistantServer(info, runner.entities(), noise_psk)
     controller = Controller(
         args.lva_host,
