@@ -3,7 +3,6 @@
 import argparse
 import asyncio
 import logging
-import uuid
 from pathlib import Path
 from typing import Optional, Sequence
 
@@ -18,7 +17,7 @@ from .esphome.api_server import create_encryption_key_file, load_encryption_key_
 from .esphome.discovery import Discovery, local_ip_address
 from .esphome.server import DeviceInfo, HomeAssistantServer
 from .state_store import load_state, save_state
-from .util import get_esphome_version, get_version
+from .util import get_esphome_version, get_version, resolve_mac_address
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -27,8 +26,8 @@ def run(argv: Optional[Sequence[str]] = None) -> None:
     """
     Parse the command line and start the controller.
     :param argv: Command line arguments, ``sys.argv[1:]`` when None.
-    :raises SystemExit: With a non-zero status if the device type, the device configuration, the encryption key or the hardware
-    cannot be used.
+    :raises SystemExit: With a non-zero status if the device type, the device configuration, the MAC address, the encryption key
+    or the hardware cannot be used.
     """
     parser = argparse.ArgumentParser(prog="linux-peripherals-controller")
     parser.add_argument("--device-type", help="Type of the device, for example respeaker_2mic_v1 (required)")
@@ -38,6 +37,11 @@ def run(argv: Optional[Sequence[str]] = None) -> None:
     parser.add_argument("--host", default="0.0.0.0", help="Address the ESPHome API for Home Assistant listens on (default: %(default)s)")
     parser.add_argument("--port", type=int, default=6054, help="Port of the ESPHome API for Home Assistant, 0 for any free port (default: %(default)s)")
     parser.add_argument("--name", help="Device name in Home Assistant and over mDNS (default: lpc-<MAC address without colons>)")
+    parser.add_argument(
+        "--mac-address",
+        help="MAC address the device is known by in Home Assistant, e.g. 02:00:00:00:00:01 (default: the one of the network interface with the default route). "
+        "Set it to keep one identity across interfaces, or to run several instances on one machine",
+    )
     parser.add_argument("--enable-zeroconf", type=int, choices=(0, 1), default=1, help="1: announce the ESPHome API over mDNS, 0: add LPC by hand in Home Assistant (default: %(default)s)")
     parser.add_argument("--enable-encryption", action="store_true", help="Encrypt the ESPHome API with a key, as ESPHome devices do")
     parser.add_argument("--encryption-key-file", type=Path, help="File with the encryption key, created with a new key if missing (default: encryption.key next to the state file)")
@@ -51,14 +55,15 @@ def run(argv: Optional[Sequence[str]] = None) -> None:
     device = _load_device(args.device_type, args.device_config)
     _LOGGER.info("Device type: %s (%s)", device.device_type.name, device.device_type.description)
     _LOGGER.info("Peripheral API of LVA: ws://%s:%s", args.lva_host, args.lva_port)
+    mac_address = _resolve_mac_address(args.mac_address)
     noise_psk = _load_encryption_key(args.encryption_key_file or args.state_file.parent / "encryption.key") if args.enable_encryption else None
     try:
-        asyncio.run(_serve(args, device, noise_psk))
+        asyncio.run(_serve(args, device, mac_address, noise_psk))
     except KeyboardInterrupt:
         _LOGGER.info("Stopped")
 
 
-async def _serve(args: argparse.Namespace, resolved: ResolvedDevice, noise_psk: Optional[bytes]) -> None:
+async def _serve(args: argparse.Namespace, resolved: ResolvedDevice, mac_address: str, noise_psk: Optional[bytes]) -> None:
     """Open the hardware, start the ESPHome API and mDNS, then stay connected to LVA."""
     state_file: Path = args.state_file
     runner = DeviceRunner(create_device(resolved, Drivers(simulated=args.simulate_hardware)), load_state(state_file), lambda state: save_state(state_file, state))
@@ -70,7 +75,6 @@ async def _serve(args: argparse.Namespace, resolved: ResolvedDevice, noise_psk: 
         _LOGGER.error("%s", exc)
         raise SystemExit(1) from exc
 
-    mac_address = _mac_address()
     mac_address_clean = mac_address.replace(":", "")
     name = args.name or f"lpc-{mac_address_clean}"
     info = DeviceInfo(name, f"LPC - {mac_address_clean}", mac_address, resolved.device_type.description, get_version(), get_esphome_version())
@@ -133,10 +137,15 @@ def _load_encryption_key(path: Path) -> bytes:
         raise SystemExit(1) from exc
 
 
-def _mac_address() -> str:
-    """The MAC address of this machine, as Python finds it (``uuid.getnode()``)."""
-    node = uuid.getnode()
-    return ":".join(f"{(node >> shift) & 0xFF:02x}" for shift in range(40, -1, -8))
+def _resolve_mac_address(given: Optional[str]) -> str:
+    """The MAC address of ``--mac-address`` or of the network interface, or log why there is none and exit."""
+    try:
+        mac_address = resolve_mac_address(given)
+    except ValueError as exc:
+        _LOGGER.error("%s", exc)
+        raise SystemExit(1) from exc
+    _LOGGER.info("MAC address: %s (%s)", mac_address, "given with --mac-address" if given else "of the network interface with the default route")
+    return mac_address
 
 
 if __name__ == "__main__":

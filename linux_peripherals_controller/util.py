@@ -1,9 +1,14 @@
 """Small helpers shared by the controller modules."""
 
+import re
 from importlib import metadata
 from pathlib import Path
+from typing import Optional
+
+from getmac import get_mac_address
 
 _version_cache: str | None = None
+_MAC_ADDRESS = re.compile(r"[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}")
 
 
 def get_version() -> str:
@@ -34,3 +39,20 @@ def get_esphome_version() -> str:
         return metadata.version("aioesphomeapi")
     except metadata.PackageNotFoundError:
         return "unknown"
+
+
+def resolve_mac_address(given: Optional[str]) -> str:
+    """
+    The MAC address LPC is known by in Home Assistant.
+    :param given: MAC address from ``--mac-address`` (colon separated), None to take the one of the network interface with the
+    default route.
+    :return: The MAC address in lower case, colon separated.
+    :raises ValueError: If the given one is not a MAC address, or the network interface has none.
+    """
+    if given:
+        if not _MAC_ADDRESS.fullmatch(given):
+            raise ValueError(f"Invalid MAC address: {given} (expected for example 02:00:00:00:00:01)")
+        return given.lower()
+    if not (mac_address := get_mac_address()):
+        raise ValueError("No MAC address found on the network interface with the default route, set one with --mac-address")
+    return str(mac_address).lower()

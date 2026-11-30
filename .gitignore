@@ -22,6 +22,8 @@ venv/
 # Docker
 .env
 dev.env
+# version.txt and version_githash.txt are committed as placeholders (the Dockerfile
+# copies them). The build workflows overwrite them, those changes are never committed.
 version.txt
 version_githash.txt
 

@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from linux_peripherals_controller import util
 
 
@@ -30,3 +32,25 @@ def test_get_esphome_version_without_the_package_is_unknown(monkeypatch):
 
     monkeypatch.setattr(util.metadata, "version", missing)
     assert util.get_esphome_version() == "unknown"
+
+
+def test_resolve_mac_address_takes_the_given_one_in_lower_case(monkeypatch):
+    monkeypatch.setattr(util, "get_mac_address", lambda: pytest.fail("the interface must not be read"))
+    assert util.resolve_mac_address("02:AB:00:00:00:01") == "02:ab:00:00:00:01"
+
+
+@pytest.mark.parametrize("given", ["02-00-00-00-00-01", "02:00:00:00:00", "02:00:00:00:00:0g", "0200000000 01"])
+def test_resolve_mac_address_refuses_what_is_no_mac_address(given):
+    with pytest.raises(ValueError, match="Invalid MAC address"):
+        util.resolve_mac_address(given)
+
+
+def test_resolve_mac_address_takes_the_one_of_the_interface(monkeypatch):
+    monkeypatch.setattr(util, "get_mac_address", lambda: "4C:77:CB:D4:BC:00")
+    assert util.resolve_mac_address(None) == "4c:77:cb:d4:bc:00"
+
+
+def test_resolve_mac_address_without_one_on_the_interface_fails(monkeypatch):
+    monkeypatch.setattr(util, "get_mac_address", lambda: None)
+    with pytest.raises(ValueError, match="set one with --mac-address"):
+        util.resolve_mac_address(None)

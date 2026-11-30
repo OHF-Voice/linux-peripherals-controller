@@ -29,6 +29,10 @@ if [ -n "${CLIENT_NAME}" ]; then
   EXTRA_ARGS+=( "--name" "$CLIENT_NAME" )
 fi
 
+if [ -n "${MAC_ADDRESS}" ]; then
+  EXTRA_ARGS+=( "--mac-address" "$MAC_ADDRESS" )
+fi
+
 if [ -n "${HOST}" ]; then
   EXTRA_ARGS+=( "--host" "$HOST" )
 fi
