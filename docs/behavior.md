@@ -225,7 +225,7 @@ A device type can have settings of its hardware that Home Assistant changes, for
 
 ## Home Assistant
 
-LPC is discovered by Home Assistant over mDNS as an ESPHome device, like LVA (`--port`, default `6054`, so it does not clash with LVA on `6053`; `--enable-encryption` works as for LVA; `--enable-zeroconf 0` announces nothing, then LPC is added by hand). Its name is `--name`, by default `lpc-` and the MAC address of the machine. It is a separate device from LVA, with these entities:
+LPC is discovered by Home Assistant over mDNS as an ESPHome device, like LVA (`--port`, default `6054`, so it does not clash with LVA on `6053`; `--enable-encryption` works as for LVA; `--enable-zeroconf 0` announces nothing, then LPC is added by hand). Its name is `--name`, by default `lpc-` and the MAC address of the machine. Home Assistant shows it as `LPC - Linux Peripheral Controller`, like LVA shows itself as `LVA - <MAC>`. It is a separate device from LVA, with these entities:
 
 | Entity | Type | Notes |
 |--------|------|-------|

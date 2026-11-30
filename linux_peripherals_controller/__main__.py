@@ -72,7 +72,7 @@ async def _serve(args: argparse.Namespace, resolved: ResolvedDevice, noise_psk: 
 
     mac_address = _mac_address()
     name = args.name or f"lpc-{mac_address.replace(':', '')}"
-    info = DeviceInfo(name, "Linux Peripheral Controller", mac_address, resolved.device_type.description, get_version(), get_esphome_version())
+    info = DeviceInfo(name, "LPC - Linux Peripheral Controller", mac_address, resolved.device_type.description, get_version(), get_esphome_version())
     server = HomeAssistantServer(info, runner.entities(), noise_psk)
     controller = Controller(
         args.lva_host,
