@@ -52,6 +52,7 @@ There is an environment variable for each parameter, see [Configuration](docs/co
 | `--host` | `HOST` | `0.0.0.0` | Address the ESPHome API for Home Assistant listens on |
 | `--port` | `PORT` | `6054` | Port of the ESPHome API for Home Assistant |
 | `--name` | `CLIENT_NAME` | `lpc-<MAC>` | Device name in Home Assistant and over mDNS |
+| `--mac-address` | `MAC_ADDRESS` | MAC of the default route interface | MAC address the device is known by in Home Assistant |
 | `--enable-zeroconf` | `ENABLE_ZEROCONF` | `1` | Announce the ESPHome API over mDNS |
 | `--enable-encryption` | `ENABLE_ENCRYPTION=1` | off | Encrypt the ESPHome API with a key |
 | `--encryption-key-file` | `ENCRYPTION_KEY_FILE` | `encryption.key` next to the state file | File with the encryption key |

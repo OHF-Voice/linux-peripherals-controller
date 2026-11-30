@@ -16,6 +16,12 @@ def _in_tmp_path(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
 
 
+@pytest.fixture(autouse=True)
+def _interface_mac(monkeypatch):
+    """The network interface has a fixed MAC address, so the tests do not depend on the machine."""
+    monkeypatch.setattr("linux_peripherals_controller.util.get_mac_address", lambda: "4C:77:CB:D4:BC:00")
+
+
 def run_without_connecting(argv):
     """Run the entry point with simulated hardware, no mDNS, any free port and a controller that returns at once."""
     with patch("linux_peripherals_controller.__main__.Controller") as controller:
@@ -135,3 +141,38 @@ def test_invalid_encryption_key_exits(tmp_path, caplog):
         run(DEVICE + ["--enable-encryption", "--encryption-key-file", str(key_file)])
     assert exit_info.value.code == 1
     assert f"Cannot use the encryption key file {key_file}" in caplog.text
+
+
+def test_mac_address_of_the_interface_names_the_device(caplog):
+    with caplog.at_level(logging.INFO), patch("linux_peripherals_controller.__main__.HomeAssistantServer") as server:
+        server.return_value.start = _port
+        server.return_value.stop = _done
+        run_without_connecting(DEVICE)
+    info = server.call_args.args[0]
+    assert (info.name, info.friendly_name, info.mac_address) == ("lpc-4c77cbd4bc00", "LPC - 4c77cbd4bc00", "4c:77:cb:d4:bc:00")
+    assert "MAC address: 4c:77:cb:d4:bc:00 (of the network interface with the default route)" in caplog.text
+
+
+def test_given_mac_address_is_used_and_logged(caplog):
+    with caplog.at_level(logging.INFO):
+        run_without_connecting(DEVICE + ["--mac-address", "02:00:00:00:00:01"])
+    assert "MAC address: 02:00:00:00:00:01 (given with --mac-address)" in caplog.text
+
+
+def test_invalid_mac_address_exits(caplog):
+    with pytest.raises(SystemExit) as exit_info:
+        run(DEVICE + ["--mac-address", "02-00-00-00-00-01"])
+    assert exit_info.value.code == 1
+    assert "Invalid MAC address: 02-00-00-00-00-01" in caplog.text
+
+
+def test_no_mac_address_on_the_interface_exits(monkeypatch, caplog):
+    monkeypatch.setattr("linux_peripherals_controller.util.get_mac_address", lambda: None)
+    with pytest.raises(SystemExit) as exit_info:
+        run(DEVICE)
+    assert exit_info.value.code == 1
+    assert "No MAC address found on the network interface with the default route" in caplog.text
+
+
+async def _port(_host, _port_number):
+    return 6054

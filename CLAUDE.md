@@ -52,7 +52,7 @@ Done: CI, Docker build, docs, lint and test setup, the connection to LVA (periph
 | `press_detection.py` | Press types from the timing of a button: `press()`/`release()`/`tick()` take the state and the time and return the new `ButtonState` and the complete presses (`single`, `double`, `triple`, `long`, `repeat`). `next_deadline()` says when to call `tick()` |
 | `hardware_mute.py` | `HardwareMute(type, muted)` with `HardwareMuteType` (`none`, `changeable`, `read_only`), `messages_for_changes()` (the events to tell LVA: everything after a connect, then only changes), `decide_mute_request()` (carry out a `hardware_muted_on/off` request only for `changeable`) and `entity_for()` (switch, binary sensor or none for Home Assistant). The device is the authority. `Controller.set_hardware_mute()` is the entry for a driver, `on_hardware_mute_request` the callback to it |
 | `display.py` | `DisplayFunction`, `select_display_function()` (fixed priority order), `start_transient()` for the short functions |
-| `util.py` | `get_version()` (reads `version.txt`), `get_esphome_version()` (version of aioesphomeapi) |
+| `util.py` | `get_version()` (reads `version.txt`), `get_esphome_version()` (version of aioesphomeapi), `resolve_mac_address()` (`--mac-address` or the MAC of the default route interface through `getmac`, as in LVA; never a random one) |
 
 ## Change checklists
 
