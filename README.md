@@ -30,6 +30,11 @@ Details in [Configuration](docs/configuration.md#device-types).
 
 - ReSpeaker lite (USB)
 
+## Hardware notes
+
+> [!NOTE]
+> **ReSpeaker lite:** the LED works without changes. The USR and MUTE buttons only work properly after a small solder bridge on each: the two pads to bridge are right next to each other.
+
 ## Installation
 
 See [Installation](docs/install.md).
