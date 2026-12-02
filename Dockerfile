@@ -1,6 +1,6 @@
 ### Build stage: install the Python dependencies into a virtual environment
 # On linux/arm/v7 the dependencies without wheels are built from source (hidapi needs pkg-config, libusb and libudev, cffi needs libffi, as in LVA).
-FROM python:3.13-slim-trixie AS build
+FROM python:3.15-slim-trixie AS build
 
 ARG TARGETARCH
 
@@ -21,7 +21,7 @@ RUN python -m venv .venv && \
     find .venv -name '__pycache__' -prune -exec rm -rf {} +
 
 ### Runtime stage
-FROM python:3.13-slim-trixie
+FROM python:3.15-slim-trixie
 
 ENV LANG C.UTF-8
 ENV DEBIAN_FRONTEND=noninteractive
