@@ -8,7 +8,7 @@ This project uses three separate Docker build workflows that automatically build
 |----------|---------|--------------|
 | [docker-build-release.yml](.github/workflows/docker-build-release.yml) | Tags: `v1.2.0`, `v1.2.0-alpha1` | `1.2.0`, `1.2`, `latest` |
 | [docker-build-nightly.yml](.github/workflows/docker-build-nightly.yml) | Push to `main` | `nightly` |
-| [docker-build-pr.yml](.github/workflows/docker-build-pr.yml) | Pull requests | `pr-<pr-number>` |
+| [docker-build-pr.yml](.github/workflows/docker-build-pr.yml) | Pull requests from this repository, or started by hand for a fork | `<pr-number>` in the `-pr` image |
 
 ## Detailed Description
 
@@ -44,17 +44,21 @@ ghcr.io/ohf-voice/linux-peripherals-controller:nightly
 
 ### PR Workflow (`docker-build-pr.yml`)
 
-Builds images for pull requests using the PR number as tag.
+Builds images for pull requests using the PR number as tag. It does not use `pull_request_target`, which GitHub blocks by default in public repositories. The job `prepare` decides what is built:
 
-**Triggers:**
-- Pull request opened, synchronized, or reopened
+- **Pull request from this repository** (`pull_request`: opened, synchronized, or reopened): built automatically. The token may write packages, and the code is from this repository.
+- **Pull request from a fork**: `pull_request` gives it only a read-only token, so the run is skipped with a notice. A maintainer starts the workflow by hand (Actions → Build PR → Run workflow, or `gh workflow run docker-build-pr.yml -f pr_number=<number>`) with the number of the pull request, after looking at the changes, the `Dockerfile` above all: the build runs code of the pull request with the right to write packages. `prepare` takes the head commit of the pull request from the API.
 
-**Concurrency:** A new commit on a pull request cancels the image build of the previous commit that is still running.
+Both ways use the environment `pr-build`, so a run waits for its approval.
+
+**Concurrency:** A new run for the same pull request cancels the one that is still running.
 
 **Image Tag:**
 ```
-ghcr.io/ohf-voice/linux-peripherals-controller:pr-<pr-number>
+ghcr.io/ohf-voice/linux-peripherals-controller-pr:<pr-number>
 ```
+
+A tag built by hand has the same name as an automatic one and replaces it. A build by hand does not follow later pushes to the pull request: start it again after a push.
 
 ## Breaking change log
 
@@ -62,8 +66,8 @@ Migration notes for breaking changes are collected in `breaking_change.md` (neve
 
 | Workflow | Trigger | What it does |
 |----------|---------|--------------|
-| [pr-labels.yaml](.github/workflows/pr-labels.yaml) | PR opened/edited | When the PR gets the `breaking-change` label, fails the check unless the "Breaking change migration" section of the PR description has text. |
-| [breaking-change-log.yml](.github/workflows/breaking-change-log.yml) | PR merged with label `breaking-change` | Adds `#<number> <title>` and the migration text at the top of the `## Unreleased` section and pushes to `main`. A PR that is already listed is not added twice. |
+| [pr-labels.yaml](.github/workflows/pr-labels.yaml) | PR opened/edited (`pull_request`) | Fails the check unless exactly one box of "Types of changes" is ticked in the PR description, and, for "Breaking change", unless the "Breaking change migration" section has text. It sets no label: the labels (also `breaking-change`, which the release notes use) are set by hand. |
+| [breaking-change-log.yml](.github/workflows/breaking-change-log.yml) | Push to `main` | Looks up the merged PRs of the latest 30 commits. For every PR with the `breaking-change` label or the ticked "Breaking change" type, adds `#<number> <title>` and the migration text at the top of the `## Unreleased` section and pushes to `main`. A PR that is already listed is not added twice, so a run that was replaced in the concurrency group loses nothing. A breaking change without migration text is only reported as a warning. |
 | [gen_changelog.yml](.github/workflows/gen_changelog.yml) | Release published (not prereleases) | Renames `## Unreleased` to `## <tag> (<date>)`, appends the entries as `## Breaking change migration` to the release notes (before `CHANGELOG.md` is generated from them) and pushes the file to `main`. |
 
 ## Multi-Architecture Support
