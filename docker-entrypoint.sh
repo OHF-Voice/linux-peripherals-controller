@@ -53,7 +53,8 @@ if [ -n "${ENCRYPTION_KEY_FILE}" ]; then
   EXTRA_ARGS+=( "--encryption-key-file" "$ENCRYPTION_KEY_FILE" )
 fi
 
-# The state (child lock, light) and the encryption key are kept in the data volume
+# The state (child lock, light) and the encryption key are kept in the data volume.
+# Without Docker (systemd) set STATE_FILE to a writable path.
 STATE_FILE=${STATE_FILE:-/data/state.json}
 EXTRA_ARGS+=( "--state-file" "$STATE_FILE" )
 
@@ -62,5 +63,7 @@ if [ "$SIMULATE_HARDWARE" = "1" ]; then
 fi
 
 ### Start application
+# The virtual environment next to this script: /app/.venv in the image, the checkout's .venv without Docker
+APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 echo "starting application"
-exec /app/.venv/bin/python -m linux_peripherals_controller "$@" "${EXTRA_ARGS[@]}"
+exec "$APP_DIR/.venv/bin/python" -m linux_peripherals_controller "$@" "${EXTRA_ARGS[@]}"

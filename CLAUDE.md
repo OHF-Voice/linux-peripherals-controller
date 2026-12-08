@@ -59,9 +59,9 @@ Done: CI, Docker build, docs, lint and test setup, the connection to LVA (periph
 
 **New CLI option**
 1. `__main__.py` argparse. Set the default as a literal in `parser.add_argument(default=...)`.
-2. `docker-entrypoint.sh` env → flag mapping.
+2. `docker-entrypoint.sh` env → flag mapping (also used by the systemd service, so it must not assume `/app`).
 3. `.env.example`.
-4. `docs/configuration.md` and the `README.md` parameter table.
+4. `docs/configuration.md`, the `README.md` parameter table and the systemd `Environment=` block in `docs/install.md`.
 
 ## Code structure for new logic
 
@@ -92,7 +92,7 @@ Done: CI, Docker build, docs, lint and test setup, the connection to LVA (periph
 | Doc | Contents |
 |-----|----------|
 | `README.md` | Features, requirements, installation, parameter table, dev setup |
-| `docs/install.md` | Docker Compose installation |
+| `docs/install.md` | Installation with Docker Compose and without Docker (systemd service started through `docker-entrypoint.sh`) |
 | `docs/configuration.md` | CLI options and environment variables |
 | `docs/behavior.md` | User-visible behavior. Binding for code changes, see AGENTS.md |
 | `tests/e2e/README.md` | End-to-end test setup: fake LVA, LPC process, what is checked, CI |
