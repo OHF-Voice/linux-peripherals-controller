@@ -53,7 +53,7 @@ Done: CI, Docker build, docs, lint and test setup, the connection to LVA (periph
 | `peripheral_status.py` | `PeripheralStatus` (`starting`, `started`, `connected`, `disconnected`), `status_message()`, `connect_messages()` (started, the reports after a connect, connected). Pure, the controller sends |
 | `hardware_mute.py` | `HardwareMute(type, muted)` with `HardwareMuteType` (`none`, `changeable`, `read_only`), `messages_for_changes()` (the events to tell LVA: everything after a connect, then only changes), `decide_mute_request()` (carry out a `hardware_muted_on/off` request only for `changeable`) and `entity_for()` (switch, binary sensor or none for Home Assistant). The device is the authority. `Controller.set_hardware_mute()` is the entry for a driver, `on_hardware_mute_request` the callback to it |
 | `display.py` | `DisplayFunction`, `select_display_function()` (fixed priority order), `start_transient()` for the short functions |
-| `util.py` | `get_version()` (reads `version.txt`), `get_esphome_version()` (version of aioesphomeapi), `resolve_mac_address()` (`--mac-address` or the MAC of the default route interface through `getmac`, as in LVA; never a random one) |
+| `util.py` | `get_version()` (reads `version.txt`), `get_esphome_version()` (version of aioesphomeapi), `resolve_mac_address()` returns `MacAddresses` (`identity` for Home Assistant and mDNS, `in_names` for `lpc-<MAC>` / `LPC - <MAC>`): `--mac-address` for both, otherwise the MAC of the default route interface through `getmac` in the names and `own_mac_address()` of it (locally administered bit flipped) as identity, because HA keeps one ESPHome device per MAC and LVA uses the interface MAC; never a random one |
 
 ## Change checklists
 

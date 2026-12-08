@@ -143,19 +143,36 @@ def test_invalid_encryption_key_exits(tmp_path, caplog):
     assert f"Cannot use the encryption key file {key_file}" in caplog.text
 
 
-def test_mac_address_of_the_interface_names_the_device(caplog):
+def test_mac_address_of_the_interface_names_the_device_and_its_own_identifies_it(caplog):
     with caplog.at_level(logging.INFO), patch("linux_peripherals_controller.__main__.HomeAssistantServer") as server:
         server.return_value.start = _port
         server.return_value.stop = _done
         run_without_connecting(DEVICE)
     info = server.call_args.args[0]
-    assert (info.name, info.friendly_name, info.mac_address) == ("lpc-4c77cbd4bc00", "LPC - 4c77cbd4bc00", "4c:77:cb:d4:bc:00")
-    assert "MAC address: 4c:77:cb:d4:bc:00 (of the network interface with the default route)" in caplog.text
+    assert (info.name, info.friendly_name, info.mac_address) == ("lpc-4c77cbd4bc00", "LPC - 4c77cbd4bc00", "4e:77:cb:d4:bc:00")
+    assert (
+        "MAC address: 4e:77:cb:d4:bc:00 (the one of the network interface with the default route, 4c:77:cb:d4:bc:00, "
+        "with the locally administered bit flipped, so Home Assistant does not take LPC for LVA)"
+    ) in caplog.text
+
+
+def test_mdns_announces_the_own_mac_address():
+    with patch("linux_peripherals_controller.__main__.Controller") as controller, patch("linux_peripherals_controller.__main__.Discovery") as discovery:
+        controller.return_value.run = _done
+        discovery.return_value.start = _done
+        discovery.return_value.stop = _done
+        run(DEVICE + ["--simulate-hardware", "--port", "0"])
+    name, _port_number, mac_address = discovery.call_args.args[:3]
+    assert (name, mac_address) == ("lpc-4c77cbd4bc00", "4e:77:cb:d4:bc:00")
 
 
 def test_given_mac_address_is_used_and_logged(caplog):
-    with caplog.at_level(logging.INFO):
+    with caplog.at_level(logging.INFO), patch("linux_peripherals_controller.__main__.HomeAssistantServer") as server:
+        server.return_value.start = _port
+        server.return_value.stop = _done
         run_without_connecting(DEVICE + ["--mac-address", "02:00:00:00:00:01"])
+    info = server.call_args.args[0]
+    assert (info.name, info.friendly_name, info.mac_address) == ("lpc-020000000001", "LPC - 020000000001", "02:00:00:00:00:01")
     assert "MAC address: 02:00:00:00:00:01 (given with --mac-address)" in caplog.text
 
 
