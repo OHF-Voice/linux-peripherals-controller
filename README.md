@@ -1,15 +1,15 @@
-# Linux Peripheral Controller
+# LVA Peripheral Controller
 
-[![CI](https://github.com/OHF-Voice/linux-peripherals-controller/actions/workflows/docker-build-release.yml/badge.svg)](https://github.com/OHF-Voice/linux-peripherals-controller/actions/workflows/docker-build-release.yml) [![GitHub License](https://img.shields.io/github/license/OHF-Voice/linux-peripherals-controller)](https://github.com/OHF-Voice/linux-peripherals-controller/blob/main/LICENSE.md)
+[![CI](https://github.com/OHF-Voice/lva-peripheral-controller/actions/workflows/docker-build-release.yml/badge.svg)](https://github.com/OHF-Voice/lva-peripheral-controller/actions/workflows/docker-build-release.yml) [![GitHub License](https://img.shields.io/github/license/OHF-Voice/lva-peripheral-controller)](https://github.com/OHF-Voice/lva-peripheral-controller/blob/main/LICENSE.md)
 
-One service for the hardware peripherals (LED rings, buttons, HAT boards, USB devices) of [Linux-Voice-Assistant](https://github.com/OHF-Voice/linux-voice-assistant) (LVA).
+One service for the hardware peripherals (LED rings, buttons, HAT boards, USB devices) of [Linux-Voice-Assistant](https://github.com/OHF-Voice/lva-voice-assistant) (LVA).
 
 It connects to the [peripheral WebSocket API](https://github.com/OHF-Voice/linux-voice-assistant/blob/main/docs/peripheral_api/readme.md) of LVA and runs as a Docker container next to it. It is meant to replace the separate peripheral scripts in the `examples/` folder of LVA.
 
 > [!NOTE]
 > LPC is under construction. The drivers and device types below are written from the examples of LVA and the vendor sources, but were not tried on the hardware yet.
 
-![Linux Peripheral Controller](docs/images/banner.svg)
+![LVA Peripheral Controller](docs/images/banner.svg)
 
 [![A project from the Open Home Foundation](https://www.openhomefoundation.org/badges/ohf-project.png)](https://www.openhomefoundation.org/)
 

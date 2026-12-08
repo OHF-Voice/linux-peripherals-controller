@@ -184,7 +184,7 @@ def format_release_notes(version: str, entries: str) -> str:
     :param entries: Entries from get_unreleased().
     """
     demoted = re.sub(r"^### ", "#### ", entries, flags=re.MULTILINE)
-    return f"## Breaking change migration\n\n{demoted}\n\nAll migration notes: [breaking_change.md](https://github.com/OHF-Voice/linux-peripherals-controller/blob/{version}/breaking_change.md)\n"
+    return f"## Breaking change migration\n\n{demoted}\n\n    All migration notes: [breaking_change.md](https://github.com/OHF-Voice/lva-peripheral-controller/blob/{version}/breaking_change.md)\n"
 
 
 def main(argv: Optional[list[str]] = None) -> int:

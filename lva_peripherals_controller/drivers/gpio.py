@@ -18,7 +18,7 @@ from .base import DriverError
 _LOGGER = logging.getLogger(__name__)
 
 _HEADER_CHIP_PREFIX = "pinctrl-"
-_CONSUMER = "linux-peripherals-controller"
+_CONSUMER = "lva-peripheral-controller"
 
 
 def find_gpio_chip() -> str:

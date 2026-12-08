@@ -23,12 +23,12 @@ Docker Compose only:
 
 | Environment variable | Default | Description |
 |----------------------|---------|-------------|
-| `LPC_IMAGE` | `ghcr.io/ohf-voice/linux-peripherals-controller` | Docker image to use. |
+| `LPC_IMAGE` | `ghcr.io/ohf-voice/lva-peripheral-controller` | Docker image to use. |
 | `LPC_IMAGE_TAG` | `latest` (`nightly` in the dev file) | Tag of the Docker image. |
 
 ## Device types
 
-Every device type is one file in `linux_peripherals_controller/devices/`, named like the device type. It describes the hardware and runs it, and it can do things of its own (for example its own LED states or what a button does).
+Every device type is one file in `lva_peripherals_controller/devices/`, named like the device type. It describes the hardware and runs it, and it can do things of its own (for example its own LED states or what a button does).
 
 | Device type | Device | LEDs | Buttons (default role) |
 |-------------|--------|------|------------------------|

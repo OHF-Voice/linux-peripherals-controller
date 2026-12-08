@@ -13,7 +13,7 @@ RUN apt-get update && \
 WORKDIR /app
 
 COPY pyproject.toml setup.cfg README.md version.txt version_githash.txt ./
-COPY linux_peripherals_controller/ ./linux_peripherals_controller/
+COPY lva_peripherals_controller/ ./lva_peripherals_controller/
 
 RUN python -m venv .venv && \
     .venv/bin/pip install --no-cache-dir ".[hardware]" && \
@@ -30,11 +30,11 @@ ENV PYTHONUNBUFFERED=1
 LABEL \
     org.opencontainers.image.authors="Open Home Foundation" \
     org.opencontainers.image.description="Peripheral controller for Linux-Voice-Assistant (LED, button and HAT drivers)" \
-    org.opencontainers.image.documentation="https://github.com/OHF-Voice/linux-peripherals-controller/blob/main/README.md" \
+    org.opencontainers.image.documentation="https://github.com/OHF-Voice/lva-peripherals-controller/blob/main/README.md" \
     org.opencontainers.image.licenses="Apache-2.0" \
-    org.opencontainers.image.source="https://github.com/OHF-Voice/linux-peripherals-controller" \
-    org.opencontainers.image.title="Linux-Peripherals-Controller" \
-    org.opencontainers.image.url="https://github.com/OHF-Voice/linux-peripherals-controller" \
+    org.opencontainers.image.source="https://github.com/OHF-Voice/lva-peripherals-controller" \
+    org.opencontainers.image.title="lva-Peripherals-Controller" \
+    org.opencontainers.image.url="https://github.com/OHF-Voice/lva-peripherals-controller" \
     org.opencontainers.image.vendor="Open Home Foundation"
 
 ### Install packages:
@@ -55,7 +55,7 @@ WORKDIR /app
 
 COPY --from=build /app/.venv ./.venv
 COPY pyproject.toml setup.cfg ./
-COPY linux_peripherals_controller/ ./linux_peripherals_controller/
+COPY lva_peripherals_controller/ ./lva_peripherals_controller/
 COPY docker-entrypoint.sh ./
 COPY version.txt ./
 COPY version_githash.txt ./

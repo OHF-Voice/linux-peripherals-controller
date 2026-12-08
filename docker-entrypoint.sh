@@ -63,4 +63,4 @@ fi
 
 ### Start application
 echo "starting application"
-exec /app/.venv/bin/python -m linux_peripherals_controller "$@" "${EXTRA_ARGS[@]}"
+exec /app/.venv/bin/python -m lva_peripherals_controller "$@" "${EXTRA_ARGS[@]}"

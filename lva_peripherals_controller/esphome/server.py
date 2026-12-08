@@ -113,7 +113,7 @@ class HomeAssistantServer:
                 mac_address=self.info.mac_address,
                 manufacturer="Open Home Foundation",
                 model=self.info.model,
-                project_name="Open Home Foundation.Linux Peripheral Controller",
+                project_name="Open Home Foundation.LVA Peripheral Controller",
                 project_version=self.info.version,
                 esphome_version=self.info.esphome_version,
                 api_encryption_supported=self.noise_psk is not None,
