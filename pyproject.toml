@@ -3,7 +3,7 @@ requires = ["setuptools>=62.3", "setuptools-scm>=8"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name        = "linux-peripherals-controller"
+name        = "lva-peripheral-controller"
 license     = {text = "Apache-2.0"}
 description = "Peripheral controller (LED, button and HAT drivers) for Linux-Voice-Assistant"
 readme      = "README.md"
@@ -47,10 +47,10 @@ dev = [
 ]
 
 [project.scripts]
-linux-peripherals-controller = "linux_peripherals_controller.__main__:run"
+lva-peripheral-controller = "lvaperipherals_controller.__main__:run"
 
 [project.urls]
-"Source Code" = "http://github.com/OHF-Voice/linux-peripherals-controller"
+"Source Code" = "http://github.com/OHF-Voice/lva-peripheral-controller"
 
 [tool.setuptools]
 platforms = ["any"]
@@ -58,7 +58,7 @@ zip-safe  = true
 include-package-data = true
 
 [tool.setuptools.packages.find]
-include = ["linux_peripherals_controller", "linux_peripherals_controller.*"]
+include = ["lva_peripherals_controller", "lva_peripherals_controller.*"]
 exclude = ["tests", "tests.*"]
 
 [tool.black]

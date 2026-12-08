@@ -5,11 +5,11 @@ from pathlib import Path
 
 import pytest
 
-from linux_peripherals_controller import devices
-from linux_peripherals_controller.button_roles import ButtonRole
-from linux_peripherals_controller.device_types import UnknownDeviceType
-from linux_peripherals_controller.devices import DEVICE_FILES, DEVICE_TYPES, get_device_type, known_device_types
-from linux_peripherals_controller.display import DisplayFunction
+from lva_peripherals_controller import devices
+from lva_peripherals_controller.button_roles import ButtonRole
+from lva_peripherals_controller.device_types import UnknownDeviceType
+from lva_peripherals_controller.devices import DEVICE_FILES, DEVICE_TYPES, get_device_type, known_device_types
+from lva_peripherals_controller.display import DisplayFunction
 
 DEVICES_DIR = Path(devices.__file__).parent
 

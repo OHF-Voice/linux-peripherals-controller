@@ -12,7 +12,7 @@ These tests start a real LPC process and drive it the way LVA does, without LVA 
 | Part | File | Job |
 |------|------|-----|
 | Fake LVA | `fake_lva.py` | The server side of the [peripheral API version 2](https://github.com/OHF-Voice/linux-voice-assistant/blob/main/docs/peripheral_api/v2.md): sends `hello` and the whole status after a connect, answers HTTP 404 for a path it does not offer, lets a test send events and commands as LVA, records every message of LPC |
-| LPC process | `lpc.py` | Starts `python -m linux_peripherals_controller --debug` against the fake LVA and collects the log. It runs with `--simulate-hardware` (the LEDs are only logged), its ESPHome API on a free port of 127.0.0.1, no mDNS and its own state file in a temporary folder. Tests wait for its debug log lines (`Connected to LVA`, `Display function: a -> b`, `Simulated LEDs: ...`) to follow what LPC does |
+| LPC process | `lpc.py` | Starts `python -m lva_peripherals_controller --debug` against the fake LVA and collects the log. It runs with `--simulate-hardware` (the LEDs are only logged), its ESPHome API on a free port of 127.0.0.1, no mDNS and its own state file in a temporary folder. Tests wait for its debug log lines (`Connected to LVA`, `Display function: a -> b`, `Simulated LEDs: ...`) to follow what LPC does |
 | Home Assistant | `test_home_assistant.py` | The client Home Assistant uses (`aioesphomeapi`) connects to the ESPHome API of LPC, lists its entities and sends commands |
 
 Every test gets its own fake LVA on a free port and its own LPC process, so tests do not influence each other.

@@ -26,7 +26,7 @@ async def test_lpc_is_an_esphome_device_with_its_entities(home_assistant: APICli
     entities, _ = await home_assistant.list_entities_services()
 
     assert info.name.startswith("lpc-")
-    assert info.project_name == "Open Home Foundation.Linux Peripheral Controller"
+    assert info.project_name == "Open Home Foundation.LVA Peripheral Controller"
     assert [(type(e), e.name) for e in entities] == [(LightInfo, "LED"), (EventInfo, "Button"), (SwitchInfo, "Child lock")]
 
 

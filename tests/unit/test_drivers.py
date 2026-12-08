@@ -9,12 +9,12 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from linux_peripherals_controller.appearance import Color
-from linux_peripherals_controller.device_types import LedSpec
-from linux_peripherals_controller.drivers import DriverError, Drivers
-from linux_peripherals_controller.drivers.apa102 import Apa102Strip, apa102_frame
-from linux_peripherals_controller.drivers.simulated import SimulatedHardware, SimulatedLedStrip
-from linux_peripherals_controller.drivers.usb_pixel_ring import PRODUCT_ID, VENDOR_ID, UsbPixelRing, pixel_ring_payload
+from lva_peripherals_controller.appearance import Color
+from lva_peripherals_controller.device_types import LedSpec
+from lva_peripherals_controller.drivers import DriverError, Drivers
+from lva_peripherals_controller.drivers.apa102 import Apa102Strip, apa102_frame
+from lva_peripherals_controller.drivers.simulated import SimulatedHardware, SimulatedLedStrip
+from lva_peripherals_controller.drivers.usb_pixel_ring import PRODUCT_ID, VENDOR_ID, UsbPixelRing, pixel_ring_payload
 
 RED = Color(255, 0, 0)
 BLUE = Color(0, 0, 255)
@@ -119,7 +119,7 @@ class TestHidDevice:
         return module
 
     async def test_reports_are_handed_to_the_event_loop_and_writes_go_out(self, hid):
-        from linux_peripherals_controller.drivers.hid import HidDevice
+        from lva_peripherals_controller.drivers.hid import HidDevice
 
         reports = []
         interface = hid.device.return_value
@@ -139,7 +139,7 @@ class TestHidDevice:
         interface.close.assert_called_once()
 
     async def test_missing_device_is_a_driver_error(self, hid):
-        from linux_peripherals_controller.drivers.hid import HidDevice
+        from lva_peripherals_controller.drivers.hid import HidDevice
 
         hid.enumerate.return_value = []
         with pytest.raises(DriverError, match="not found"):

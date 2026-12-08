@@ -1,6 +1,6 @@
 @AGENTS.md
 
-# AI Working Guide for Linux Peripheral Controller
+# AI Working Guide for LVA Peripheral Controller
 
 Dense codebase map for AI agents. `AGENTS.md` (imported above) holds the rules; this file holds the knowledge needed to change code without re-reading every module. When this file and the code disagree, the code wins. Fix this file in the same change.
 
@@ -17,8 +17,8 @@ Dense codebase map for AI agents. `AGENTS.md` (imported above) holds the rules; 
 | One file / one test | `.venv/bin/python -m pytest tests/unit/test_main.py -k version -q` |
 | All lint (black, isort, flake8, mypy, pylint) | `./script/lint` |
 | Auto-fix formatting (black, isort) | `./script/lint_black --auto && ./script/lint_isort --auto` |
-| Run app | `.venv/bin/python -m linux_peripherals_controller` |
-| Show CLI help | `.venv/bin/python -m linux_peripherals_controller --help` |
+| Run app | `.venv/bin/python -m lva_peripherals_controller` |
+| Show CLI help | `.venv/bin/python -m lva_peripherals_controller --help` |
 
 Only run `./script/setup --dev` if `.venv` is missing, because the script deletes and recreates `.venv`.
 
@@ -65,7 +65,7 @@ Done: CI, Docker build, docs, lint and test setup, the connection to LVA (periph
 
 ## Code structure for new logic
 
-- Put logic that can run on its own (mapping, filtering, state decisions) into its own module under `linux_peripherals_controller/`, as plain functions that take the state they need as parameters and return the result.
+- Put logic that can run on its own (mapping, filtering, state decisions) into its own module under `lva_peripherals_controller/`, as plain functions that take the state they need as parameters and return the result.
 - Hardware access (GPIO, SPI, USB) and I/O stay in thin driver modules in `drivers/`, so the logic stays unit-testable with mocks. What is special about one device goes into its device file in `devices/`, not into the shared code.
 - Add `tests/unit/test_<module>.py` for every new module.
 - Log decisions at debug level with the value and the threshold. `%`-style arguments, never f-strings.
@@ -83,8 +83,8 @@ Done: CI, Docker build, docs, lint and test setup, the connection to LVA (periph
 - `mypy` runs non-strict with `python_version = 3.13` (`mypy.ini`).
 - The hardware packages (`gpiod`, `hidapi`, `pyusb`, `spidev`) are the extra `hardware`: the Docker image installs them, `./script/setup --dev` does not. Unit tests replace them with fake modules in `sys.modules`. `lgpio`/`gpiozero` are not used, because `lgpio` does not build on x86 and `gpiod` works on the Raspberry Pi 3, 4 and 5 alike.
 - `--simulate-hardware` runs without the device. A real device type without its hardware exits at startup (`DriverError`).
-- The Docker image is **not** built locally by compose. `docker-compose.yml` pulls `ghcr.io/ohf-voice/linux-peripherals-controller:${LPC_IMAGE_TAG:-latest}` (dev file: `-pr` image, tag `nightly`).
-- The Compose files set no `container_name`, so every checkout or worktree is its own Compose project (named after its directory) with its own containers (`<project>-linux-peripherals-controller-1`) and volumes. Use `docker compose logs linux-peripherals-controller` instead of `docker logs`. LPC runs with `network_mode: host`, so to run two at the same time give each its own `PORT` and `CLIENT_NAME` in its `.env`.
+- The Docker image is **not** built locally by compose. `docker-compose.yml` pulls `ghcr.io/ohf-voice/lva-peripheral-controller:${LPC_IMAGE_TAG:-latest}` (dev file: `-pr` image, tag `nightly`).
+- The Compose files set no `container_name`, so every checkout or worktree is its own Compose project (named after its directory) with its own containers (`<project>-lva-peripheral-controller-1`) and volumes. Use `docker compose logs lva-peripheral-controller` instead of `docker logs`. LPC runs with `network_mode: host`, so to run two at the same time give each its own `PORT` and `CLIENT_NAME` in its `.env`.
 - `version.txt` and `version_githash.txt` are committed with the content `placeholder` (the Dockerfile copies them) and stay in `.gitignore`. The Docker build workflows overwrite them, never commit those changes. Locally `get_version()` returns `placeholder`.
 
 ## Documentation map

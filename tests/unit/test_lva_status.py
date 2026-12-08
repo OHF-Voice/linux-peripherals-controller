@@ -2,8 +2,8 @@
 
 import pytest
 
-from linux_peripherals_controller.lva_protocol import LvaEvent
-from linux_peripherals_controller.lva_status import LvaStatus, LvaTimer, apply_event
+from lva_peripherals_controller.lva_protocol import LvaEvent
+from lva_peripherals_controller.lva_status import LvaStatus, LvaTimer, apply_event
 
 
 def event(name, **data):

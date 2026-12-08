@@ -1,4 +1,4 @@
-"""Entry point of the Linux Peripherals Controller."""
+"""Entry point of the LVA Peripherals Controller."""
 
 import argparse
 import asyncio
@@ -29,7 +29,7 @@ def run(argv: Optional[Sequence[str]] = None) -> None:
     :raises SystemExit: With a non-zero status if the device type, the device configuration, the MAC address, the encryption key
     or the hardware cannot be used.
     """
-    parser = argparse.ArgumentParser(prog="linux-peripherals-controller")
+    parser = argparse.ArgumentParser(prog="lva-peripheral-controller")
     parser.add_argument("--device-type", help="Type of the device, for example respeaker_2mic_v1 (required)")
     parser.add_argument("--device-config", type=Path, help="TOML file with the settings of this device (default: none, the device type as it is)")
     parser.add_argument("--lva-host", default="localhost", help="Host of the Linux-Voice-Assistant peripheral WebSocket API (default: %(default)s)")

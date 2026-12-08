@@ -2,7 +2,7 @@
 
 import pytest
 
-from linux_peripherals_controller.press_detection import ButtonState, DetectionConfig, next_deadline, press, release, tick
+from lva_peripherals_controller.press_detection import ButtonState, DetectionConfig, next_deadline, press, release, tick
 
 CONFIG = DetectionConfig()
 REPEAT = DetectionConfig(repeat_after=0.5, repeat_interval=0.25)

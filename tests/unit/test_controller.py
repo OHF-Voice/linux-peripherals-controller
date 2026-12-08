@@ -8,11 +8,11 @@ from unittest.mock import AsyncMock
 import pytest
 import websockets
 
-from linux_peripherals_controller.controller import Controller
-from linux_peripherals_controller.display import DisplayFunction
-from linux_peripherals_controller.hardware_mute import HardwareMute, HardwareMuteType
-from linux_peripherals_controller.lva_protocol import LvaEvent, LvaMessage, LvaRequest
-from linux_peripherals_controller.peripheral_status import PeripheralStatus
+from lva_peripherals_controller.controller import Controller
+from lva_peripherals_controller.display import DisplayFunction
+from lva_peripherals_controller.hardware_mute import HardwareMute, HardwareMuteType
+from lva_peripherals_controller.lva_protocol import LvaEvent, LvaMessage, LvaRequest
+from lva_peripherals_controller.peripheral_status import PeripheralStatus
 
 
 class FakeClock:

@@ -1,7 +1,7 @@
 """Unit tests for light.py."""
 
-from linux_peripherals_controller.appearance import Color
-from linux_peripherals_controller.light import LightState, apply_light_command
+from lva_peripherals_controller.appearance import Color
+from lva_peripherals_controller.light import LightState, apply_light_command
 
 
 class TestLightState:

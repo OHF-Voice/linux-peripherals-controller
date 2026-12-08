@@ -9,7 +9,7 @@ from http import HTTPStatus
 import pytest
 import websockets
 
-from linux_peripherals_controller.lva_bridge import LvaBridge
+from lva_peripherals_controller.lva_bridge import LvaBridge
 
 
 @asynccontextmanager

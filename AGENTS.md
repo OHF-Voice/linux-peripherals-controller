@@ -21,7 +21,7 @@ LPC always means **Linux Peripheral Controller**, this project. LVA means **Linu
 
 ### Architecture
 - **Protocol**: Peripheral WebSocket API of LVA (JSON events and commands, port 6055) via `websockets`
-- **Deployment**: Docker image `ghcr.io/ohf-voice/linux-peripherals-controller`, `network_mode: host`
+- **Deployment**: Docker image `ghcr.io/ohf-voice/lva-peripheral-controller`, `network_mode: host`
 
 ### Key Components
 - `linux_peripherals_controller/__main__.py` - Main entry point with CLI argument parsing

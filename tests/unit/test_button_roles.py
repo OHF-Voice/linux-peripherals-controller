@@ -2,10 +2,10 @@
 
 import pytest
 
-from linux_peripherals_controller.button_roles import ButtonAction, ButtonRole, LvaMessage, decide_button_action, detection_for_role
-from linux_peripherals_controller.lva_protocol import COMMANDS
-from linux_peripherals_controller.lva_status import LvaStatus
-from linux_peripherals_controller.press_detection import REPEAT_AFTER_SECONDS
+from lva_peripherals_controller.button_roles import ButtonAction, ButtonRole, LvaMessage, decide_button_action, detection_for_role
+from lva_peripherals_controller.lva_protocol import COMMANDS
+from lva_peripherals_controller.lva_status import LvaStatus
+from lva_peripherals_controller.press_detection import REPEAT_AFTER_SECONDS
 
 IDLE = LvaStatus(lva_status="connected", state="idle", muted=False, timer_status="idle")
 PRESSES = ("single", "double", "triple", "long", "repeat")

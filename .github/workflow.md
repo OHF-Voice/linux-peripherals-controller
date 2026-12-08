@@ -22,10 +22,10 @@ Publishes versioned images for new releases.
 
 **Image Tags:**
 ```
-ghcr.io/ohf-voice/linux-peripherals-controller:1.0.0
-ghcr.io/ohf-voice/linux-peripherals-controller:1.0
-ghcr.io/ohf-voice/linux-peripherals-controller:1
-ghcr.io/ohf-voice/linux-peripherals-controller:latest
+ghcr.io/ohf-voice/lva-peripheral-controller:1.0.0
+ghcr.io/ohf-voice/lva-peripheral-controller:1.0
+ghcr.io/ohf-voice/lva-peripheral-controller:1
+ghcr.io/ohf-voice/lva-peripheral-controller:latest
 ```
 
 ### Nightly Workflow (`docker-build-nightly.yml`)
@@ -39,7 +39,7 @@ Automatically builds nightly images from the main branch.
 
 **Image Tag:**
 ```
-ghcr.io/ohf-voice/linux-peripherals-controller:nightly
+ghcr.io/ohf-voice/lva-peripheral-controller:nightly
 ```
 
 ### PR Workflow (`docker-build-pr.yml`)
@@ -55,7 +55,7 @@ Builds images for pull requests from this repository using the PR number as tag.
 
 **Image Tag:**
 ```
-ghcr.io/ohf-voice/linux-peripherals-controller-pr:<pr-number>
+ghcr.io/ohf-voice/lva-peripheral-controller-pr:<pr-number>
 ```
 
 ## Breaking change log
@@ -96,7 +96,7 @@ git push origin v1.0.0
 ```
 
 This creates images with the following tags:
-- `ghcr.io/ohf-voice/linux-peripherals-controller:1.0.0`
-- `ghcr.io/ohf-voice/linux-peripherals-controller:1.0`
-- `ghcr.io/ohf-voice/linux-peripherals-controller:1`
-- `ghcr.io/ohf-voice/linux-peripherals-controller:latest`
+- `ghcr.io/ohf-voice/lva-peripheral-controller:1.0.0`
+- `ghcr.io/ohf-voice/lva-peripheral-controller:1.0`
+- `ghcr.io/ohf-voice/lva-peripheral-controller:1`
+- `ghcr.io/ohf-voice/lva-peripheral-controller:latest`

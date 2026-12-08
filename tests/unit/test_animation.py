@@ -2,11 +2,11 @@
 
 import pytest
 
-from linux_peripherals_controller.animation import DisplayState, Scene, display_amount, is_animated, render, scene_for
-from linux_peripherals_controller.appearance import Color, PatternName
-from linux_peripherals_controller.display import DisplayFunction
-from linux_peripherals_controller.light import LightState
-from linux_peripherals_controller.lva_status import LvaStatus
+from lva_peripherals_controller.animation import DisplayState, Scene, display_amount, is_animated, render, scene_for
+from lva_peripherals_controller.appearance import Color, PatternName
+from lva_peripherals_controller.display import DisplayFunction
+from lva_peripherals_controller.light import LightState
+from lva_peripherals_controller.lva_status import LvaStatus
 
 RED = Color(255, 0, 0)
 DARK = Color(0, 0, 0)

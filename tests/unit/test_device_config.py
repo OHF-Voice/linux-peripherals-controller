@@ -2,10 +2,10 @@
 
 import pytest
 
-from linux_peripherals_controller.appearance import Color, PatternName
-from linux_peripherals_controller.button_roles import ButtonRole
-from linux_peripherals_controller.device_config import ButtonConfig, DeviceConfig, DeviceConfigError, SensorConfig, load_device_config, parse_device_config
-from linux_peripherals_controller.display import DisplayFunction
+from lva_peripherals_controller.appearance import Color, PatternName
+from lva_peripherals_controller.button_roles import ButtonRole
+from lva_peripherals_controller.device_config import ButtonConfig, DeviceConfig, DeviceConfigError, SensorConfig, load_device_config, parse_device_config
+from lva_peripherals_controller.display import DisplayFunction
 
 FULL = """
 brightness = 0.5

@@ -1,8 +1,8 @@
 ---
 services:
-  # Linux Peripherals Controller
-  linux-peripherals-controller:
-    image: "${LPC_IMAGE:-ghcr.io/ohf-voice/linux-peripherals-controller}:${LPC_IMAGE_TAG:-latest}"
+  # LVA Peripherals Controller
+  lva-peripheral-controller:
+    image: "${LPC_IMAGE:-ghcr.io/ohf-voice/lva-peripheral-controller}:${LPC_IMAGE_TAG:-latest}"
     restart: unless-stopped
     # Host network, so "localhost" reaches the peripheral API (port 6055) of LVA
     network_mode: "host"
@@ -21,7 +21,7 @@ services:
       - /etc/timezone:/etc/timezone:ro
     # Health check for process
     healthcheck:
-      test: ["CMD", "pgrep", "-f", "linux_peripherals_controller"]
+      test: ["CMD", "pgrep", "-f", "lva_peripherals_controller"]
       interval: 30s
       timeout: 5s
       retries: 3

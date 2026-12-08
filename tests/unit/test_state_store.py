@@ -3,8 +3,8 @@
 import json
 import logging
 
-from linux_peripherals_controller.light import LightState
-from linux_peripherals_controller.state_store import StoredState, load_state, save_state
+from lva_peripherals_controller.light import LightState
+from lva_peripherals_controller.state_store import StoredState, load_state, save_state
 
 
 def test_missing_file_gives_the_defaults(tmp_path, caplog):
