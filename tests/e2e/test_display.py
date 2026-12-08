@@ -124,34 +124,34 @@ async def test_changed_volume_is_shown_for_a_short_time(fake_lva: FakeLva, lpc: 
     assert lpc.displays_since(mark) == ["volume", "None"]
 
 
-async def test_lva_not_connected_to_home_assistant_shows_no_connection(fake_lva: FakeLva, lpc: LpcProcess) -> None:
-    """While LVA is not connected to Home Assistant the display shows no_connection over everything but a ringing timer, and what was shown before returns with the connection."""
+async def test_lva_not_connected_to_home_assistant_shows_no_home_assistant(fake_lva: FakeLva, lpc: LpcProcess) -> None:
+    """While LVA is not connected to Home Assistant the display shows no_home_assistant over everything but a ringing timer, and what was shown before returns with the connection."""
     mark = lpc.log_mark()
 
     await fake_lva.send_event("state", {"state": "listening"})
     await lpc.wait_for_display("listening", mark)
     await fake_lva.send_event("lva_status", {"status": "disconnected"})
-    await lpc.wait_for_display("no_connection", mark)
+    await lpc.wait_for_display("no_home_assistant", mark)
     await fake_lva.send_event("lva_status", {"status": "connected"})
     await fake_lva.send_event("state", {"state": "tts"})
     await lpc.wait_for_display("tts", mark)
 
-    assert lpc.displays_since(mark) == ["listening", "no_connection", "listening", "tts"]
+    assert lpc.displays_since(mark) == ["listening", "no_home_assistant", "listening", "tts"]
 
 
-async def test_timer_that_rings_without_home_assistant_wins_over_no_connection(fake_lva: FakeLva, lpc: LpcProcess) -> None:
-    """LVA rings a timer also while it is not connected to Home Assistant, so the ringing timer is shown over no_connection."""
+async def test_timer_that_rings_without_home_assistant_wins_over_no_home_assistant(fake_lva: FakeLva, lpc: LpcProcess) -> None:
+    """LVA rings a timer also while it is not connected to Home Assistant, so the ringing timer is shown over no_home_assistant."""
     mark = lpc.log_mark()
 
     await fake_lva.send_event("lva_status", {"status": "disconnected"})
-    await lpc.wait_for_display("no_connection", mark)
+    await lpc.wait_for_display("no_home_assistant", mark)
     await fake_lva.send_event("timer_status", {"status": "ringing", "auto_stopped": False})
     await lpc.wait_for_display("timer_ringing", mark)
     ringing = lpc.log_mark()
     await fake_lva.send_event("timer_status", {"status": "idle", "auto_stopped": False})
-    await lpc.wait_for_display("no_connection", ringing)
+    await lpc.wait_for_display("no_home_assistant", ringing)
 
-    assert lpc.displays_since(mark) == ["no_connection", "timer_ringing", "no_connection"]
+    assert lpc.displays_since(mark) == ["no_home_assistant", "timer_ringing", "no_home_assistant"]
 
 
 async def test_paused_timer_shows_nothing(fake_lva: FakeLva, lpc: LpcProcess) -> None:

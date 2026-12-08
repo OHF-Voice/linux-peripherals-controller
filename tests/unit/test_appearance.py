@@ -38,3 +38,13 @@ class TestDefaults:
     @pytest.mark.parametrize("function", [DisplayFunction.TIMER_ACTIVE, DisplayFunction.VOLUME])
     def test_amounts_are_shown_as_progress(self, function):
         assert DEFAULT_PATTERNS[function] == PatternName.PROGRESS
+
+    def test_no_connection_is_the_purple_of_no_home_assistant_at_40_percent(self):
+        full = DEFAULT_COLORS[DisplayFunction.NO_HOME_ASSISTANT]
+        dimmed = DEFAULT_COLORS[DisplayFunction.NO_CONNECTION]
+        assert full == Color.from_hex("#8000ff")
+        assert dimmed == Color(round(full.red * 0.4), round(full.green * 0.4), round(full.blue * 0.4))
+
+    @pytest.mark.parametrize("function", [DisplayFunction.NO_CONNECTION, DisplayFunction.NO_HOME_ASSISTANT])
+    def test_lost_connections_pulse(self, function):
+        assert DEFAULT_PATTERNS[function] == PatternName.PULSE

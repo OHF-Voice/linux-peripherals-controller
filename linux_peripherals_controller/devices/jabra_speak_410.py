@@ -84,10 +84,11 @@ LED_STATES: Mapping[Optional[DisplayFunction], int] = {
     DisplayFunction.MUTED: LED_RED,
     DisplayFunction.PIPELINE_ERROR: LED_RED,
     DisplayFunction.NO_CONNECTION: LED_RED,
+    DisplayFunction.NO_HOME_ASSISTANT: LED_RED,
     DisplayFunction.VOLUME: 0,
     DisplayFunction.TIMER_ACTIVE: 0,
 }
-BLINKING = frozenset({DisplayFunction.PIPELINE_ERROR, DisplayFunction.NO_CONNECTION})
+BLINKING = frozenset({DisplayFunction.PIPELINE_ERROR, DisplayFunction.NO_CONNECTION, DisplayFunction.NO_HOME_ASSISTANT})
 
 DEVICE_TYPE = DeviceType(
     name="jabra_speak_410",

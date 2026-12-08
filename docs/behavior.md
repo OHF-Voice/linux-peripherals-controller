@@ -92,10 +92,11 @@ These functions show the state of the assistant on the LEDs. They follow the [ev
 | `pipeline_error` | The voice pipeline failed. Shown once for a short time (three red flashes in the default pattern), then the previous display returns. |
 | `muted` | The microphone is muted. |
 | `timer_active` | A timer counts down. The time left in percent of the whole duration (`timer_remaining_percentage` of LVA) is the amount shown, for example as a progress ring. A paused timer shows nothing. |
-| `timer_ringing` | A timer rings. LVA rings timers also while it is not connected to Home Assistant, so this is shown over `no_connection` then. |
+| `timer_ringing` | A timer rings. LVA rings timers also while it is not connected to Home Assistant, so this is shown over `no_home_assistant` then. |
 | `timer_timeout` | A ringing timer was not dismissed and stopped on its own (`auto_stopped` in the `timer_status` of LVA). Shown once for a short time, then the previous display returns. |
 | `volume` | The volume changed. Shown for a short time, then the previous display returns. |
-| `no_connection` | LVA is not connected to LPC or LVA is not connected to Home Assistant. A ringing timer is shown over it while LPC is connected to LVA. |
+| `no_connection` | LPC is not connected to LVA, or it is but LVA has not reported its status yet. Purple at 40 % (the color itself is dimmed, the brightness of the device configuration applies on top), pulsing. A ringing timer is shown over it while LPC is connected to LVA. |
+| `no_home_assistant` | LPC is connected to LVA, but LVA is not connected to Home Assistant (every `lva_status` but `connected`). Purple at full brightness, pulsing. A ringing timer is shown over it. |
 
 ### What is shown when
 
@@ -103,7 +104,7 @@ Several things can be true at once, so the display follows a fixed order, highes
 
 1. `no_connection` because LPC is not connected to LVA
 2. `timer_ringing`
-3. `no_connection` because LVA is not connected to Home Assistant
+3. `no_connection` while LVA has not reported its status yet, `no_home_assistant` while LVA is not connected to Home Assistant
 4. `wake_word`, `listening`, `thinking`, `tts`, `announce`
 5. `pipeline_error`, `timer_timeout` and `volume` (short, over everything below them)
 6. `muted`
@@ -260,7 +261,7 @@ LPC connects to `ws://<--lva-host>:<--lva-port>/v2`, the [peripheral API version
 
 | LVA event | Effect in LPC |
 |-----------|---------------|
-| `lva_status` | `disconnected` shows `no_connection`, unless a timer rings. |
+| `lva_status` | Every status but `connected` (for example `disconnected`) shows `no_home_assistant`, unless a timer rings. Before the first `lva_status`, `no_connection` is shown. |
 | `state` | `wake_word`, `listening`, `thinking`, `tts`, `announce` show the matching function. `speech_detected` (Home Assistant hears speech) shows `listening`. `pipeline_error` shows `pipeline_error` for a short time, LVA sends `idle` right after it. `idle` shows none. The `action` role uses the state. |
 | `mute_status` | `muted` function (`status` is `muted` or `unmuted`). |
 | `volume_status` | `volume` function, with the volume as the amount shown. Not shown for the first value after a connect. |
