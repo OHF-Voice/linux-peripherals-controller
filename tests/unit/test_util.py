@@ -1,5 +1,6 @@
 """Unit tests for util.py."""
 
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -23,7 +24,7 @@ def test_get_version_without_file_is_unknown(monkeypatch, tmp_path: Path):
 
 
 def test_get_esphome_version_is_the_version_of_aioesphomeapi():
-    assert util.get_esphome_version() == "46.30.1"
+    assert util.get_esphome_version() == _pinned_aioesphomeapi_version()
 
 
 def test_get_esphome_version_without_the_package_is_unknown(monkeypatch):
@@ -54,3 +55,10 @@ def test_resolve_mac_address_without_one_on_the_interface_fails(monkeypatch):
     monkeypatch.setattr(util, "get_mac_address", lambda: None)
     with pytest.raises(ValueError, match="set one with --mac-address"):
         util.resolve_mac_address(None)
+
+
+def _pinned_aioesphomeapi_version() -> str:
+    """Return the aioesphomeapi version pinned in pyproject.toml."""
+    pyproject = tomllib.loads((Path(__file__).parents[2] / "pyproject.toml").read_text(encoding="utf-8"))
+    dependencies: list[str] = pyproject["project"]["dependencies"]
+    return next(dep.split("==", 1)[1] for dep in dependencies if dep.startswith("aioesphomeapi=="))
