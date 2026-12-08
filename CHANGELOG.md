@@ -1,3 +1,18 @@
+<a id="v0.0.3"></a>
+# [v0.0.3](https://github.com/OHF-Voice/lva-peripheral-controller/releases/tag/v0.0.3) - 2026-12-08
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### Other Changes
+* Give LPC its own MAC address so Home Assistant does not take it for LVA by [@florian-asche](https://github.com/florian-asche) in [#48](https://github.com/OHF-Voice/lva-peripheral-controller/pull/48)
+
+
+**Full Changelog**: https://github.com/OHF-Voice/lva-peripheral-controller/compare/v0.0.2...v0.0.3
+
+[Changes][v0.0.3]
+
+
 <a id="v0.0.2"></a>
 # [v0.0.2](https://github.com/OHF-Voice/lva-peripheral-controller/releases/tag/v0.0.2) - 2026-12-08
 
@@ -69,6 +84,7 @@
 [Changes][v0.0.1]
 
 
+[v0.0.3]: https://github.com/OHF-Voice/lva-peripheral-controller/compare/v0.0.2...v0.0.3
 [v0.0.2]: https://github.com/OHF-Voice/lva-peripheral-controller/compare/v0.0.1...v0.0.2
 [v0.0.1]: https://github.com/OHF-Voice/lva-peripheral-controller/tree/v0.0.1
 
