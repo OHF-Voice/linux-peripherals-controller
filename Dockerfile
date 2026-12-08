@@ -12,10 +12,16 @@ RUN apt-get update && \
 
 WORKDIR /app
 
-COPY pyproject.toml setup.cfg README.md version.txt version_githash.txt ./
+COPY pyproject.toml setup.cfg README.md ./
 COPY linux_peripherals_controller/ ./linux_peripherals_controller/
 
+# Version of the package (see [tool.setuptools_scm] in pyproject.toml). The build context has no .git, so the
+# workflows pass the version derived from the Git tags. Without it the package gets the fallback version 0+unknown.
+# Only this package takes it (..._FOR_LINUX_PERIPHERALS_CONTROLLER), dependencies built from source keep their own version.
+ARG VERSION=""
+
 RUN python -m venv .venv && \
+    if [ -n "$VERSION" ]; then export SETUPTOOLS_SCM_PRETEND_VERSION_FOR_LINUX_PERIPHERALS_CONTROLLER="$VERSION"; fi && \
     .venv/bin/pip install --no-cache-dir ".[hardware]" && \
     .venv/bin/pip uninstall --yes pip setuptools wheel && \
     find .venv -name '__pycache__' -prune -exec rm -rf {} +
@@ -42,12 +48,14 @@ LABEL \
 # - ca-certificates: For encrypted connections
 # - libusb-1.0-0:    For the USB LEDs (pyusb)
 # - libudev1:        For HID devices (hidapi)
+# - git:             Lets docker-compose.dev.yml derive the package version from the mounted .git of the checkout
 RUN apt-get update && \
     apt-get install --yes --no-install-recommends \
     procps \
     ca-certificates \
     libusb-1.0-0 \
-    libudev1 && \
+    libudev1 \
+    git && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/* /usr/share/doc /usr/share/man /usr/share/locale
 
@@ -57,8 +65,6 @@ COPY --from=build /app/.venv ./.venv
 COPY pyproject.toml setup.cfg ./
 COPY linux_peripherals_controller/ ./linux_peripherals_controller/
 COPY docker-entrypoint.sh ./
-COPY version.txt ./
-COPY version_githash.txt ./
 
 RUN chmod +x docker-entrypoint.sh
 

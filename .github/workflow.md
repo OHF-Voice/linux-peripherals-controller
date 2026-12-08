@@ -10,6 +10,10 @@ This project uses three separate Docker build workflows that automatically build
 | [docker-build-nightly.yml](.github/workflows/docker-build-nightly.yml) | Push to `main` | `nightly` |
 | [docker-build-pr.yml](.github/workflows/docker-build-pr.yml) | Pull requests from this repository | `<pr-number>` in the `-pr` image |
 
+## Package version
+
+The image builds check out the full Git history with tags (`fetch-depth: 0`) and run `.github/scripts/package_version.sh`, which derives the version of the `linux-peripherals-controller` package from the Git tags with setuptools-scm (pinned in the script), the same way a local installation does. The Docker build context has no `.git`, so the version is passed to the build as the build argument `VERSION`; the `Dockerfile` hands it to setuptools-scm for this package only. Release: `0.0.3`, nightly: `0.0.4.dev2+gabc1234`, pull request: `0.0.4.dev2+gabc1234.pr50`. A build without `VERSION` gets `0+unknown`. See [Version](../docs/behavior.md#version).
+
 ## Detailed Description
 
 ### Release Workflow (`docker-build-release.yml`)

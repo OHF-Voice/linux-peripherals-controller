@@ -3,7 +3,6 @@
 import re
 from dataclasses import dataclass
 from importlib import metadata
-from pathlib import Path
 from typing import Optional
 
 from getmac import get_mac_address
@@ -27,18 +26,18 @@ class MacAddresses:
 
 def get_version() -> str:
     """
-    Read the version from the version.txt file in the project root.
-    :return: The version from version.txt or 'unknown' if the file does not exist or cannot be read.
+    Return the version of the installed linux-peripherals-controller package.
+    :return: The version from the package metadata, derived from the Git tags when the package was installed
+        (see [tool.setuptools_scm] in pyproject.toml), or 'unknown' if the package is not installed.
     """
     global _version_cache
 
     if _version_cache is not None:
         return _version_cache
 
-    version_file = Path(__file__).parent.parent / "version.txt"
     try:
-        _version_cache = version_file.read_text(encoding="utf-8").strip() or "unknown"
-    except OSError:
+        _version_cache = metadata.version("linux-peripherals-controller")
+    except metadata.PackageNotFoundError:
         _version_cache = "unknown"
 
     return _version_cache

@@ -61,6 +61,11 @@ include-package-data = true
 include = ["linux_peripherals_controller", "linux_peripherals_controller.*"]
 exclude = ["tests", "tests.*"]
 
+# The version comes from the Git tags (v0.0.3 -> 0.0.3, commits after it -> 0.0.4.devN+g<hash>).
+# Without Git (Docker build context) it comes from the build argument VERSION, see Dockerfile.
+[tool.setuptools_scm]
+fallback_version = "0+unknown"
+
 [tool.black]
 line-length = 200
 target-version = ['py313']

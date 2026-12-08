@@ -21,6 +21,7 @@ This page describes what Linux Peripheral Controller (LPC) does, from the user's
 - [Home Assistant](#home-assistant)
 - [Bridge to LVA](#bridge-to-lva)
 - [Startup and errors](#startup-and-errors)
+- [Version](#version)
 
 ---
 
@@ -328,5 +329,24 @@ LPC does not tell LVA anything about Home Assistant entities, the light, sensors
 | LVA is not reachable | LPC keeps running and retries, see [Bridge to LVA](#bridge-to-lva). |
 | Home Assistant is not connected | Nothing changes for the hardware. Buttons and LEDs work as before. |
 | Peripheral API of LVA has no version 2 | LPC logs once that LVA does not offer version 2 (the HTTP status it answered) and retries. |
+
+---
+
+## Version
+
+LPC logs its version at startup (`Version: <version>`) and reports it to Home Assistant as the version of the device (`project_version` of the ESPHome device info). It is the version of the installed `linux-peripherals-controller` package. setuptools-scm derives it from the Git tags when the package is installed (`[tool.setuptools_scm]` in `pyproject.toml`): on a tag it is the version of the tag, on a later commit it is the next version with the number of commits since the tag and the commit.
+
+| Where LPC runs | Version, for example |
+|---|---|
+| Release image (tag `v0.0.3`, `v0.1.0-alpha1`) | `0.0.3`, `0.1.0a1` |
+| `nightly` image (2 commits after `v0.0.3`) | `0.0.4.dev2+gabc1234` |
+| Image of pull request 50 | `0.0.4.dev2+gabc1234.pr50` |
+| Without Docker, installed with `./script/setup` or `pip install` from the checkout | Version of the checkout when it was installed. Uncommitted changes add `.d<date>` (`0.0.4.dev2+gabc1234.d20261208`). |
+| `docker-compose.dev.yml` | Version of the checkout when the `venv` service installed the package (at every start), read from the `.git` of the checkout, which is mounted read-only, and marked with `development` (`0.0.4.dev2+gabc1234.development`, on a tag `0.0.3+development`). Uncommitted changes add no date. |
+| `docker-compose.dev.yml` in a git worktree (its `.git` is only a file pointing to a path of the host), or with an image without `git` | `0+development` |
+| An image built without the build argument `VERSION`, a checkout without Git | `0+unknown` |
+| Package not installed (started from the source without installing it) | `unknown` |
+
+The version does not change when the checkout changes later: it is read from the package metadata, so a new commit only shows after the package is installed again.
 
 > **Note:** This page was written from the planned program logic. Behavior that depends on hardware (LED timing, button debounce, sensor values) depends on the device.

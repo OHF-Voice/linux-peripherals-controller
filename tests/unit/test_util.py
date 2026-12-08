@@ -8,19 +8,28 @@ import pytest
 from linux_peripherals_controller import util
 
 
-def test_get_version_reads_version_file(monkeypatch, tmp_path: Path):
-    (tmp_path / "version.txt").write_text("1.2.3\n", encoding="utf-8")
+def test_get_version_is_the_version_of_the_package(monkeypatch):
     monkeypatch.setattr(util, "_version_cache", None)
-    monkeypatch.setattr(util, "__file__", str(tmp_path / "linux_peripherals_controller" / "util.py"))
+    monkeypatch.setattr(util.metadata, "version", lambda name: "1.2.3" if name == "linux-peripherals-controller" else pytest.fail(name))
 
     assert util.get_version() == "1.2.3"
 
 
-def test_get_version_without_file_is_unknown(monkeypatch, tmp_path: Path):
+def test_get_version_without_the_package_is_unknown(monkeypatch):
+    def missing(name):
+        raise util.metadata.PackageNotFoundError(name)
+
     monkeypatch.setattr(util, "_version_cache", None)
-    monkeypatch.setattr(util, "__file__", str(tmp_path / "linux_peripherals_controller" / "util.py"))
+    monkeypatch.setattr(util.metadata, "version", missing)
 
     assert util.get_version() == "unknown"
+
+
+def test_get_version_is_cached(monkeypatch):
+    monkeypatch.setattr(util, "_version_cache", "1.2.3")
+    monkeypatch.setattr(util.metadata, "version", pytest.fail)
+
+    assert util.get_version() == "1.2.3"
 
 
 def test_get_esphome_version_is_the_version_of_aioesphomeapi():
