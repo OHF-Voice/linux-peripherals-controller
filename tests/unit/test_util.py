@@ -37,7 +37,7 @@ def test_get_esphome_version_without_the_package_is_unknown(monkeypatch):
 
 def test_resolve_mac_address_takes_the_given_one_in_lower_case(monkeypatch):
     monkeypatch.setattr(util, "get_mac_address", lambda: pytest.fail("the interface must not be read"))
-    assert util.resolve_mac_address("02:AB:00:00:00:01") == "02:ab:00:00:00:01"
+    assert util.resolve_mac_address("02:AB:00:00:00:01") == util.MacAddresses(identity="02:ab:00:00:00:01", in_names="02:ab:00:00:00:01")
 
 
 @pytest.mark.parametrize("given", ["02-00-00-00-00-01", "02:00:00:00:00", "02:00:00:00:00:0g", "0200000000 01"])
@@ -46,9 +46,21 @@ def test_resolve_mac_address_refuses_what_is_no_mac_address(given):
         util.resolve_mac_address(given)
 
 
-def test_resolve_mac_address_takes_the_one_of_the_interface(monkeypatch):
+def test_resolve_mac_address_names_with_the_interface_and_identifies_with_its_own(monkeypatch):
     monkeypatch.setattr(util, "get_mac_address", lambda: "4C:77:CB:D4:BC:00")
-    assert util.resolve_mac_address(None) == "4c:77:cb:d4:bc:00"
+    assert util.resolve_mac_address(None) == util.MacAddresses(identity="4e:77:cb:d4:bc:00", in_names="4c:77:cb:d4:bc:00")
+
+
+@pytest.mark.parametrize(
+    ("interface_mac", "own"),
+    [("4c:77:cb:d4:bc:00", "4e:77:cb:d4:bc:00"), ("02:42:ac:11:00:02", "00:42:ac:11:00:02"), ("ff:ff:ff:ff:ff:ff", "fd:ff:ff:ff:ff:ff")],
+)
+def test_own_mac_address_flips_the_locally_administered_bit(interface_mac, own):
+    assert util.own_mac_address(interface_mac) == own
+
+
+def test_own_mac_address_of_the_own_one_is_the_interface_one():
+    assert util.own_mac_address(util.own_mac_address("4c:77:cb:d4:bc:00")) == "4c:77:cb:d4:bc:00"
 
 
 def test_resolve_mac_address_without_one_on_the_interface_fails(monkeypatch):

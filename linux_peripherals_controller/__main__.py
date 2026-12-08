@@ -17,7 +17,7 @@ from .esphome.api_server import create_encryption_key_file, load_encryption_key_
 from .esphome.discovery import Discovery, local_ip_address
 from .esphome.server import DeviceInfo, HomeAssistantServer
 from .state_store import load_state, save_state
-from .util import get_esphome_version, get_version, resolve_mac_address
+from .util import MacAddresses, get_esphome_version, get_version, resolve_mac_address
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -36,10 +36,14 @@ def run(argv: Optional[Sequence[str]] = None) -> None:
     parser.add_argument("--lva-port", type=int, default=6055, help="Port of the Linux-Voice-Assistant peripheral WebSocket API (default: %(default)s)")
     parser.add_argument("--host", default="0.0.0.0", help="Address the ESPHome API for Home Assistant listens on (default: %(default)s)")
     parser.add_argument("--port", type=int, default=6054, help="Port of the ESPHome API for Home Assistant, 0 for any free port (default: %(default)s)")
-    parser.add_argument("--name", help="Device name in Home Assistant and over mDNS (default: lpc-<MAC address without colons>)")
+    parser.add_argument(
+        "--name",
+        help="Device name in Home Assistant and over mDNS (default: lpc-<MAC address without colons>, the one of --mac-address, otherwise the one of the network interface)",
+    )
     parser.add_argument(
         "--mac-address",
-        help="MAC address the device is known by in Home Assistant, e.g. 02:00:00:00:00:01 (default: the one of the network interface with the default route). "
+        help="MAC address the device is known by in Home Assistant, e.g. 02:00:00:00:00:01 (default: the one of the network interface with the default route "
+        "with the locally administered bit flipped, so it differs from the one of LVA on the same machine). "
         "Set it to keep one identity across interfaces, or to run several instances on one machine",
     )
     parser.add_argument("--enable-zeroconf", type=int, choices=(0, 1), default=1, help="1: announce the ESPHome API over mDNS, 0: add LPC by hand in Home Assistant (default: %(default)s)")
@@ -55,15 +59,15 @@ def run(argv: Optional[Sequence[str]] = None) -> None:
     device = _load_device(args.device_type, args.device_config)
     _LOGGER.info("Device type: %s (%s)", device.device_type.name, device.device_type.description)
     _LOGGER.info("Peripheral API of LVA: ws://%s:%s", args.lva_host, args.lva_port)
-    mac_address = _resolve_mac_address(args.mac_address)
+    mac_addresses = _resolve_mac_address(args.mac_address)
     noise_psk = _load_encryption_key(args.encryption_key_file or args.state_file.parent / "encryption.key") if args.enable_encryption else None
     try:
-        asyncio.run(_serve(args, device, mac_address, noise_psk))
+        asyncio.run(_serve(args, device, mac_addresses, noise_psk))
     except KeyboardInterrupt:
         _LOGGER.info("Stopped")
 
 
-async def _serve(args: argparse.Namespace, resolved: ResolvedDevice, mac_address: str, noise_psk: Optional[bytes]) -> None:
+async def _serve(args: argparse.Namespace, resolved: ResolvedDevice, mac_addresses: MacAddresses, noise_psk: Optional[bytes]) -> None:
     """Open the hardware, start the ESPHome API and mDNS, then stay connected to LVA."""
     state_file: Path = args.state_file
     runner = DeviceRunner(create_device(resolved, Drivers(simulated=args.simulate_hardware)), load_state(state_file), lambda state: save_state(state_file, state))
@@ -75,9 +79,9 @@ async def _serve(args: argparse.Namespace, resolved: ResolvedDevice, mac_address
         _LOGGER.error("%s", exc)
         raise SystemExit(1) from exc
 
-    mac_address_clean = mac_address.replace(":", "")
-    name = args.name or f"lpc-{mac_address_clean}"
-    info = DeviceInfo(name, f"LPC - {mac_address_clean}", mac_address, resolved.device_type.description, get_version(), get_esphome_version())
+    mac_address_in_names = mac_addresses.in_names.replace(":", "")
+    name = args.name or f"lpc-{mac_address_in_names}"
+    info = DeviceInfo(name, f"LPC - {mac_address_in_names}", mac_addresses.identity, resolved.device_type.description, get_version(), get_esphome_version())
     server = HomeAssistantServer(info, runner.entities(), noise_psk)
     controller = Controller(
         args.lva_host,
@@ -96,7 +100,7 @@ async def _serve(args: argparse.Namespace, resolved: ResolvedDevice, mac_address
             raise SystemExit(1) from exc
         ip_address = local_ip_address()
         if args.enable_zeroconf:
-            discovery = Discovery(name, port, mac_address, ip_address, noise_psk is not None)
+            discovery = Discovery(name, port, mac_addresses.identity, ip_address, noise_psk is not None)
             await discovery.start()
         else:
             _LOGGER.info("mDNS disabled: add LPC in Home Assistant by hand with %s:%s", ip_address, port)
@@ -137,15 +141,22 @@ def _load_encryption_key(path: Path) -> bytes:
         raise SystemExit(1) from exc
 
 
-def _resolve_mac_address(given: Optional[str]) -> str:
-    """The MAC address of ``--mac-address`` or of the network interface, or log why there is none and exit."""
+def _resolve_mac_address(given: Optional[str]) -> MacAddresses:
+    """The MAC addresses of ``--mac-address`` or of the network interface, or log why there are none and exit."""
     try:
-        mac_address = resolve_mac_address(given)
+        mac_addresses = resolve_mac_address(given)
     except ValueError as exc:
         _LOGGER.error("%s", exc)
         raise SystemExit(1) from exc
-    _LOGGER.info("MAC address: %s (%s)", mac_address, "given with --mac-address" if given else "of the network interface with the default route")
-    return mac_address
+    if given:
+        _LOGGER.info("MAC address: %s (given with --mac-address)", mac_addresses.identity)
+    else:
+        _LOGGER.info(
+            "MAC address: %s (the one of the network interface with the default route, %s, with the locally administered bit flipped, so Home Assistant does not take LPC for LVA)",
+            mac_addresses.identity,
+            mac_addresses.in_names,
+        )
+    return mac_addresses
 
 
 if __name__ == "__main__":
