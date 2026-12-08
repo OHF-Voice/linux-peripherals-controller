@@ -4,7 +4,7 @@
 
 One service for the hardware peripherals (LED rings, buttons, HAT boards, USB devices) of [Linux-Voice-Assistant](https://github.com/OHF-Voice/linux-voice-assistant) (LVA).
 
-It connects to the [peripheral WebSocket API](https://github.com/OHF-Voice/linux-voice-assistant/blob/main/docs/peripheral_api/readme.md) of LVA and runs as a Docker container next to it. It is meant to replace the separate peripheral scripts in the `examples/` folder of LVA.
+LPC is its own ESPHome device in Home Assistant: it brings the LEDs, buttons, child lock and sensors of the hardware into Home Assistant. It can also connect to LVA over version 2 of the [peripheral WebSocket API](https://github.com/OHF-Voice/linux-voice-assistant/blob/main/docs/peripheral_api/readme.md), so the LEDs show the state of the assistant and the buttons control it. It runs as a Docker container or as a systemd service and is meant to replace the separate peripheral scripts in the `examples/` folder of LVA.
 
 > [!NOTE]
 > LPC is under construction. The drivers and device types below are written from the examples of LVA and the vendor sources, but were not tried on the hardware yet.
@@ -37,7 +37,7 @@ Details in [Configuration](docs/configuration.md#device-types).
 
 ## Installation
 
-See [Installation](docs/install.md).
+See [Installation](docs/install.md): Docker Compose or without Docker as a systemd service.
 
 ## Parameter overview
 
