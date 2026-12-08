@@ -1,5 +1,42 @@
 ---
 services:
+  # Bring the Python environment of the image up to the mounted pyproject.toml and install the package of the checkout,
+  # so that a branch with a new dependency runs without a new image. The environment lives in the volume venv, which
+  # Docker fills from the image the first time. The image has no pip in its environment, so the pip of the image's
+  # Python installs into it (--python). Packages without a wheel cannot be built here, the image has no compiler.
+  # After a new image: docker volume rm <project>_venv, so that the environment is taken from the image again.
+  # The package version comes from the Git tags of the checkout (setuptools-scm runs git on the mounted .git, read-only)
+  # and is marked as a development build by script/dev_version, for example 0.0.4.dev2+gabc1234.development. In a git
+  # worktree .git is only a file pointing to a path of the host, so the version is 0+development there.
+  venv:
+    image: "${LPC_IMAGE:-ghcr.io/ohf-voice/linux-peripherals-controller-pr}:${LPC_IMAGE_TAG:-nightly}"
+    entrypoint: []
+    user: "0:0"
+    working_dir: /app
+    command:
+      - sh
+      - -c
+      - >-
+        pip install --quiet --no-cache-dir --disable-pip-version-check --target /tmp/setuptools-scm setuptools-scm==10.3.4 &&
+        SETUPTOOLS_SCM_PRETEND_VERSION_FOR_LINUX_PERIPHERALS_CONTROLLER="$$(PYTHONPATH=/tmp/setuptools-scm python /app/script/dev_version /app)" &&
+        export SETUPTOOLS_SCM_PRETEND_VERSION_FOR_LINUX_PERIPHERALS_CONTROLLER &&
+        echo "Package version: $$SETUPTOOLS_SCM_PRETEND_VERSION_FOR_LINUX_PERIPHERALS_CONTROLLER" &&
+        pip --python /app/.venv/bin/python install --no-cache-dir --disable-pip-version-check "/app[hardware]"
+    environment:
+      # The checkout belongs to another user than root, git only reads it when it is marked as safe
+      - GIT_CONFIG_COUNT=1
+      - GIT_CONFIG_KEY_0=safe.directory
+      - GIT_CONFIG_VALUE_0=/app
+    volumes:
+      - venv:/app/.venv
+      - ./pyproject.toml:/app/pyproject.toml:ro
+      - ./setup.cfg:/app/setup.cfg:ro
+      - ./README.md:/app/README.md:ro
+      - ./linux_peripherals_controller:/app/linux_peripherals_controller:ro
+      - ./.git:/app/.git:ro
+      - ./script/dev_version:/app/script/dev_version:ro
+    restart: "no"
+
   # Linux Peripherals Controller
   linux-peripherals-controller:
     image: "${LPC_IMAGE:-ghcr.io/ohf-voice/linux-peripherals-controller-pr}:${LPC_IMAGE_TAG:-nightly}"
@@ -19,11 +56,14 @@ services:
       # Time and zone
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro
+      # Python environment, see the service venv
+      - venv:/app/.venv
       # Mount source code for development
       - ./linux_peripherals_controller:/app/linux_peripherals_controller
       - ./docker-entrypoint.sh:/app/docker-entrypoint.sh
-      - ./version.txt:/app/version.txt
-      - ./version_githash.txt:/app/version_githash.txt
+    depends_on:
+      venv:
+        condition: service_completed_successfully
     # Health check for process
     healthcheck:
       test: ["CMD", "pgrep", "-f", "linux_peripherals_controller"]
@@ -40,3 +80,4 @@ services:
 volumes:
   config:
   data:
+  venv:

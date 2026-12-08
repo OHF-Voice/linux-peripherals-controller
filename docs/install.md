@@ -153,7 +153,7 @@ Home Assistant discovers LPC over mDNS as an ESPHome device (port `6054`). Add i
 
 ## Development image
 
-`docker-compose.dev.yml` uses the `nightly` image of the PR registry and mounts the source code into the container:
+`docker-compose.dev.yml` uses the `nightly` image of the PR registry and mounts the source code into the container. Its `venv` service installs the package of your checkout and the dependencies of the local `pyproject.toml` into the volume `venv` at every start; the version LPC reports is read from the `.git` of your checkout (mounted read-only) and marked with `development`, see [Version](behavior.md#version). After a new image remove the volume (`docker volume rm <project>_venv`), so that the environment is taken from the image again.
 
 ```sh
 docker compose -f docker-compose.dev.yml up
