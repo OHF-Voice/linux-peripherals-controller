@@ -34,14 +34,22 @@ async def test_other_commands_of_lva_are_ignored_and_logged(fake_lva: FakeLva, l
 
 
 async def test_lpc_tells_lva_the_type_none_after_every_connect_and_no_status(fake_lva: FakeLva, lpc: LpcProcess) -> None:
-    """For a device without hardware mute LPC tells LVA the type none after every (re)connect, sends no hardware_mute_status and no command on its own."""
-    await _wait_for_received(fake_lva, 1)
+    """For a device without hardware mute LPC tells LVA the type none after every (re)connect, between its status started and connected, sends no hardware_mute_status and no command on its own."""
+    await _wait_for_received(fake_lva, 3)
     await fake_lva.drop_connections()
     await fake_lva.wait_for_connection()
-    await _wait_for_received(fake_lva, 2)
+    await _wait_for_received(fake_lva, 6)
     await asyncio.sleep(0.5)
 
-    assert fake_lva.received == [{"event": "hardware_mute_type", "data": {"type": "none"}}] * 2
+    assert (
+        fake_lva.received
+        == [
+            {"event": "peripheral_status", "data": {"status": "started"}},
+            {"event": "hardware_mute_type", "data": {"type": "none"}},
+            {"event": "peripheral_status", "data": {"status": "connected"}},
+        ]
+        * 2
+    )
 
 
 async def _wait_for_received(fake_lva: FakeLva, count: int) -> None:

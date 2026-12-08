@@ -203,7 +203,7 @@ Some hardware can mute its microphone itself, with a switch or a button, and som
 
 - **The device is always the authority.** LPC reads the state from the device, also right after a (re)connect to LVA and after startup. Neither LVA nor Home Assistant ever sets the state: they can only ask the hardware to switch (if it is `changeable`), and the state that Home Assistant and LVA see is the one the device reports afterwards.
 - **LPC offers the entity itself,** over ESPHome, as in the table. LVA creates no entity for it.
-- **LPC tells LVA** with the events `hardware_mute_type` (`none`, `changeable` or `read_only`) and `hardware_mute_status` (`muted` or `unmuted`, not for the type `none`). Both are sent after every (re)connect to LVA, and afterwards whenever a value changes. LVA uses them only for its own processing.
+- **LPC tells LVA** with the events `hardware_mute_type` (`none`, `changeable` or `read_only`) and `hardware_mute_status` (`muted` or `unmuted`, not for the type `none`). Both are sent after every (re)connect to LVA, between the status events `started` and `connected` (see [Status towards LVA](#status-towards-lva)), and afterwards whenever a value changes. LVA uses them only for its own processing.
 - **LVA may ask to switch it.** LVA can send the commands `hardware_muted_on` or `hardware_muted_off`. LPC carries it out only if the type is `changeable`, otherwise it ignores the request and logs why. LPC then reports the new state itself, once the hardware has changed. The same rule applies to the switch in Home Assistant.
 - **Satellite1 HAT.** Its microphone mute switch latches and mutes the microphones in the hardware. It is a hardware mute of the type `read_only`: LPC reads it at startup (if it cannot be read, it counts as not muted), and the daemon of the HAT reports every change.
 - **It is separate from the Mute of the assistant.** Neither follows the other, and the LEDs do not change. LVA will be able to sync its mute with the hardware mute with a parameter that comes later.
@@ -261,7 +261,7 @@ LPC connects to `ws://<--lva-host>:<--lva-port>/v2`, the [peripheral API version
 
 | LVA event | Effect in LPC |
 |-----------|---------------|
-| `lva_status` | Every status but `connected` (for example `disconnected`) shows `no_home_assistant`, unless a timer rings. Before the first `lva_status`, `no_connection` is shown. |
+| `lva_status` | Every status but `connected` (`starting`, `started`, `disconnected`: LVA is not connected to Home Assistant) shows `no_home_assistant`, unless a timer rings. Before the first `lva_status`, `no_connection` is shown. |
 | `state` | `wake_word`, `listening`, `thinking`, `tts`, `announce` show the matching function. `speech_detected` (Home Assistant hears speech) shows `listening`. `pipeline_error` shows `pipeline_error` for a short time, LVA sends `idle` right after it. `idle` shows none. The `action` role uses the state. |
 | `mute_status` | `muted` function (`status` is `muted` or `unmuted`). |
 | `volume_status` | `volume` function, with the volume as the amount shown. Not shown for the first value after a connect. |
@@ -278,12 +278,17 @@ LPC connects to `ws://<--lva-host>:<--lva-port>/v2`, the [peripheral API version
 
 Any other command is ignored and logged.
 
-**Events from LPC to LVA** (what LPC reports about the hardware):
+**Events from LPC to LVA** (its own status and what LPC reports about the hardware):
 
 | LPC event | Data | When |
 |-----------|------|------|
+| `peripheral_status` | `{"status": "started" \| "connected"}` | After every (re)connect to LVA: `started` first, then the hardware mute events, then `connected`. See [Status](#status-towards-lva) below. |
 | `hardware_mute_type` | `{"type": "none" \| "changeable" \| "read_only"}` | After every (re)connect to LVA and when the value changes. See [Hardware mute](#hardware-mute). |
 | `hardware_mute_status` | `{"status": "muted" \| "unmuted"}` | After every (re)connect to LVA and when the value changes. Not for the type `none`. |
+
+### Status towards LVA
+
+LPC keeps its own status and logs every change (`Peripheral status: started -> connected`): `starting` until it is connected to LVA for the first time, `started` right after a (re)connect, `connected` once it has reported everything that follows a connect (the hardware mute), `disconnected` when the connection to LVA is lost. It reports `started` and `connected` to LVA with the event `peripheral_status` (status handshake of the [peripheral API version 2](https://github.com/OHF-Voice/linux-voice-assistant/blob/main/docs/peripheral_api/v2.md#status-handshake)); `disconnected` cannot be sent because the connection is gone. If the messages after a connect cannot be sent, the status stays `started` until the next reconnect. LVA only logs the status; what LPC shows does not depend on it.
 
 **Commands from LPC to LVA** (what buttons do), as described for the roles above:
 
