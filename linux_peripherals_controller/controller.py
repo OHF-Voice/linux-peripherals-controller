@@ -1,7 +1,7 @@
 """The controller: connects LVA to what the device shows.
 
 It holds the status of LVA, lets the pure functions decide which display function is shown and tells the caller when that changes.
-It also reports the hardware mute of the device to LVA and passes on the requests of LVA to switch it. The device is the authority:
+It also reports its own status and the hardware mute of the device to LVA and passes on the requests of LVA to switch it. The device is the authority:
 LVA is told the state after every (re)connect and never sets it. It sends the commands of the buttons to LVA. The hardware itself
 is run by the device (``device_runner.py``).
 """
@@ -18,6 +18,7 @@ from .hardware_mute import HardwareMute, decide_mute_request, messages_for_chang
 from .lva_bridge import LvaBridge
 from .lva_protocol import LvaEvent, LvaMessage, LvaRequest, lva_url
 from .lva_status import LvaStatus, apply_event
+from .peripheral_status import PeripheralStatus, connect_messages
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -55,6 +56,7 @@ class Controller:
         self._hardware_mute = HardwareMute()
         self._told_lva: Optional[HardwareMute] = None
         self._sending: set[asyncio.Task] = set()
+        self._peripheral_status = PeripheralStatus.STARTING
 
     @property
     def display(self) -> Optional[DisplayFunction]:
@@ -65,6 +67,11 @@ class Controller:
     def status(self) -> LvaStatus:
         """The status of LVA, empty while LPC is not connected to it."""
         return self._status
+
+    @property
+    def peripheral_status(self) -> PeripheralStatus:
+        """The status LPC reports to LVA."""
+        return self._peripheral_status
 
     @property
     def link_connected(self) -> bool:
@@ -102,7 +109,10 @@ class Controller:
         self._told_lva = None
         self._reselect(link_connected=connected)
         self._report_status()
-        self._send_hardware_mute()
+        if connected:
+            self._send_connect_messages()
+        else:
+            self._set_peripheral_status(PeripheralStatus.DISCONNECTED)
 
     def _handle_event(self, event: LvaEvent) -> None:
         update = apply_event(self._status, event)
@@ -126,6 +136,24 @@ class Controller:
             return
         self._told_lva = self._hardware_mute
         self._start_sending(self._send_hardware_mute_messages(messages))
+
+    def _send_connect_messages(self) -> None:
+        """Report started, the whole hardware mute and then connected to LVA, in this order."""
+        self._set_peripheral_status(PeripheralStatus.STARTED)
+        reports = messages_for_changes(None, self._hardware_mute)
+        self._told_lva = self._hardware_mute
+        self._start_sending(self._send_after_connect(connect_messages(reports)))
+
+    async def _send_after_connect(self, messages: tuple[LvaMessage, ...]) -> None:
+        if await self._send_in_order(messages):
+            self._set_peripheral_status(PeripheralStatus.CONNECTED)
+        else:
+            self._told_lva = None
+
+    def _set_peripheral_status(self, status: PeripheralStatus) -> None:
+        if status != self._peripheral_status:
+            _LOGGER.info("Peripheral status: %s -> %s", self._peripheral_status.value, status.value)
+            self._peripheral_status = status
 
     def _start_sending(self, sending: Coroutine[Any, Any, Any]) -> None:
         task = asyncio.get_running_loop().create_task(sending)

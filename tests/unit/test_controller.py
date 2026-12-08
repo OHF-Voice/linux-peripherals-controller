@@ -12,6 +12,7 @@ from linux_peripherals_controller.controller import Controller
 from linux_peripherals_controller.display import DisplayFunction
 from linux_peripherals_controller.hardware_mute import HardwareMute, HardwareMuteType
 from linux_peripherals_controller.lva_protocol import LvaEvent, LvaMessage, LvaRequest
+from linux_peripherals_controller.peripheral_status import PeripheralStatus
 
 
 class FakeClock:
@@ -186,8 +187,13 @@ def make_mute_controller(requests=None):
     return controller
 
 
-def sent(controller):
+def all_sent(controller):
     return [(call.args[0], call.args[1]) for call in controller._bridge.send_message.await_args_list]  # pylint: disable=protected-access
+
+
+def sent(controller):
+    """What was sent about the hardware mute: everything but the status of LPC, which has its own tests."""
+    return [message for message in all_sent(controller) if message[0] != "peripheral_status"]
 
 
 async def settle():
@@ -411,3 +417,61 @@ class TestStatusAndSending:
         await asyncio.sleep(0)
         await asyncio.sleep(0)
         bridge_send.assert_awaited_once_with("volume_up", None)
+
+
+class TestPeripheralStatus:
+    @pytest.mark.asyncio
+    async def test_starts_as_starting(self):
+        controller = make_mute_controller()
+        assert controller.peripheral_status == PeripheralStatus.STARTING
+
+    @pytest.mark.asyncio
+    async def test_connect_reports_started_then_the_hardware_mute_then_connected(self, caplog):
+        controller = make_mute_controller()
+        controller.set_hardware_mute(POSSIBLE)
+        with caplog.at_level(logging.INFO):
+            controller._handle_connection(True)  # pylint: disable=protected-access
+            await settle()
+        assert all_sent(controller) == [
+            ("peripheral_status", {"status": "started"}),
+            ("hardware_mute_type", {"type": "changeable"}),
+            ("hardware_mute_status", {"status": "unmuted"}),
+            ("peripheral_status", {"status": "connected"}),
+        ]
+        assert controller.peripheral_status == PeripheralStatus.CONNECTED
+        assert "Peripheral status: starting -> started" in caplog.text
+        assert "Peripheral status: started -> connected" in caplog.text
+
+    @pytest.mark.asyncio
+    async def test_losing_the_connection_is_disconnected_and_a_reconnect_reports_again(self, caplog):
+        controller = make_mute_controller()
+        controller._handle_connection(True)  # pylint: disable=protected-access
+        await settle()
+        with caplog.at_level(logging.INFO):
+            controller._handle_connection(False)  # pylint: disable=protected-access
+        assert controller.peripheral_status == PeripheralStatus.DISCONNECTED
+        assert "Peripheral status: connected -> disconnected" in caplog.text
+
+        controller._bridge.send_message.reset_mock()  # pylint: disable=protected-access
+        controller._handle_connection(True)  # pylint: disable=protected-access
+        await settle()
+        assert [name for name, _ in all_sent(controller)] == ["peripheral_status", "hardware_mute_type", "peripheral_status"]
+        assert controller.peripheral_status == PeripheralStatus.CONNECTED
+
+    @pytest.mark.asyncio
+    async def test_stays_started_if_the_messages_could_not_be_sent(self):
+        controller = make_mute_controller()
+        controller._bridge.send_message = AsyncMock(return_value=False)  # pylint: disable=protected-access
+        controller._handle_connection(True)  # pylint: disable=protected-access
+        await settle()
+        assert controller.peripheral_status == PeripheralStatus.STARTED
+
+    @pytest.mark.asyncio
+    async def test_a_later_hardware_mute_change_sends_no_status(self):
+        controller = make_mute_controller()
+        controller._handle_connection(True)  # pylint: disable=protected-access
+        await settle()
+        controller._bridge.send_message.reset_mock()  # pylint: disable=protected-access
+        controller.set_hardware_mute(POSSIBLE)
+        await settle()
+        assert "peripheral_status" not in [name for name, _ in all_sent(controller)]

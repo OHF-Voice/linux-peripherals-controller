@@ -22,7 +22,7 @@ Every test gets its own fake LVA on a free port and its own LPC process, so test
 There is no hardware, so the LEDs are simulated: LPC logs their colors (`Simulated LEDs: #rrggbb ...`). What a test checks:
 
 * **From LVA to LPC:** the events and commands the fake LVA sends must lead to the display function that `docs/behavior.md` names (read from the log line `Display function: a -> b`), in the right order of priority and with the short functions ending by themselves.
-* **From LPC to LVA:** the messages LPC sends reach the fake LVA as they are specified (`hardware_mute_type` after every connect, no command on its own).
+* **From LPC to LVA:** the messages LPC sends reach the fake LVA as they are specified (`peripheral_status` `started`, `hardware_mute_type`, `peripheral_status` `connected` after every connect, no command on its own).
 * **The connection:** retry while LVA is not there, the message for an LVA without version 2, reconnect after a loss with the old status dropped.
 * **The process:** refusing a missing or unknown device type or an invalid device configuration with a non-zero status, a clean end on Ctrl+C.
 * **Home Assistant:** LPC is an ESPHome device with the entities of its device type, the light and the child lock that Home Assistant sets are stored, the light is the background of the LEDs.

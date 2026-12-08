@@ -2,7 +2,8 @@
 
 A message is an event when it reports something and a command when it asks for something, whatever the direction. LVA sends events
 (its status) and commands (switch the hardware mute). LPC sends commands (what the buttons do) and events (the hardware mute of the
-device). Only the wire format lives here. What a message means is decided in ``lva_status.py`` and ``hardware_mute.py``.
+device, its own status). Only the wire format lives here. What a message means is decided in ``lva_status.py``, ``hardware_mute.py``
+and ``peripheral_status.py``.
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ from typing import Any, Mapping, Optional
 
 API_VERSION = "v2"
 COMMANDS = frozenset({"listening_start", "listening_stop", "muted_on", "muted_off", "volume_up", "volume_down", "volume_set", "volume_silent", "timer_stop", "button_pressed"})
-REPORTED_EVENTS = frozenset({"hardware_mute_status", "hardware_mute_type"})
+REPORTED_EVENTS = frozenset({"hardware_mute_status", "hardware_mute_type", "peripheral_status"})
 PRESS_TYPES = ("single", "double", "triple", "long")
 
 
