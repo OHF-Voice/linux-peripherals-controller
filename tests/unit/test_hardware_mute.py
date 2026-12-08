@@ -2,7 +2,7 @@
 
 import pytest
 
-from linux_peripherals_controller.hardware_mute import (
+from lva_peripherals_controller.hardware_mute import (
     HardwareMute,
     HardwareMuteEntity,
     HardwareMuteType,
@@ -11,7 +11,7 @@ from linux_peripherals_controller.hardware_mute import (
     entity_for,
     messages_for_changes,
 )
-from linux_peripherals_controller.lva_protocol import COMMANDS, REPORTED_EVENTS, LvaMessage
+from lva_peripherals_controller.lva_protocol import COMMANDS, REPORTED_EVENTS, LvaMessage
 
 NONE = HardwareMute()
 CHANGEABLE_UNMUTED = HardwareMute(HardwareMuteType.CHANGEABLE, muted=False)

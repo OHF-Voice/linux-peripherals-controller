@@ -2,8 +2,8 @@
 
 import pytest
 
-from linux_peripherals_controller.display import DEFAULT_TRANSIENT_SECONDS, DisplayFunction, TransientDisplay, select_display_function, start_transient
-from linux_peripherals_controller.lva_status import LvaStatus
+from lva_peripherals_controller.display import DEFAULT_TRANSIENT_SECONDS, DisplayFunction, TransientDisplay, select_display_function, start_transient
+from lva_peripherals_controller.lva_status import LvaStatus
 
 CONNECTED = LvaStatus(lva_status="connected", state="idle", muted=False, timer_status="idle")
 

@@ -7,22 +7,22 @@ from unittest.mock import MagicMock
 import pytest
 from aioesphomeapi.api_pb2 import EventResponse, SwitchStateResponse  # type: ignore[attr-defined]
 
-from linux_peripherals_controller.animation import DisplayState
-from linux_peripherals_controller.button_roles import ButtonRole
-from linux_peripherals_controller.device_config import DeviceConfig
-from linux_peripherals_controller.device_runner import DeviceRunner
-from linux_peripherals_controller.device_setup import resolve_device
-from linux_peripherals_controller.device_types import ButtonSpec, ControlSpec, DeviceType, LedSpec, SensorKind, SensorSpec
-from linux_peripherals_controller.devices import create_device, get_device_type
-from linux_peripherals_controller.devices.base import BaseDevice
-from linux_peripherals_controller.display import DisplayFunction
-from linux_peripherals_controller.drivers import Drivers
-from linux_peripherals_controller.esphome.entities import BinarySensorEntity, ButtonEventEntity, LightEntity, NumberEntity, SensorEntity, SwitchEntity, TextSensorEntity
-from linux_peripherals_controller.hardware_mute import HardwareMute, HardwareMuteType
-from linux_peripherals_controller.light import LightState
-from linux_peripherals_controller.lva_protocol import LvaMessage
-from linux_peripherals_controller.lva_status import LvaStatus
-from linux_peripherals_controller.state_store import StoredState
+from lva_peripherals_controller.animation import DisplayState
+from lva_peripherals_controller.button_roles import ButtonRole
+from lva_peripherals_controller.device_config import DeviceConfig
+from lva_peripherals_controller.device_runner import DeviceRunner
+from lva_peripherals_controller.device_setup import resolve_device
+from lva_peripherals_controller.device_types import ButtonSpec, ControlSpec, DeviceType, LedSpec, SensorKind, SensorSpec
+from lva_peripherals_controller.devices import create_device, get_device_type
+from lva_peripherals_controller.devices.base import BaseDevice
+from lva_peripherals_controller.display import DisplayFunction
+from lva_peripherals_controller.drivers import Drivers
+from lva_peripherals_controller.esphome.entities import BinarySensorEntity, ButtonEventEntity, LightEntity, NumberEntity, SensorEntity, SwitchEntity, TextSensorEntity
+from lva_peripherals_controller.hardware_mute import HardwareMute, HardwareMuteType
+from lva_peripherals_controller.light import LightState
+from lva_peripherals_controller.lva_protocol import LvaMessage
+from lva_peripherals_controller.lva_status import LvaStatus
+from lva_peripherals_controller.state_store import StoredState
 
 
 class RecordingDevice(BaseDevice):

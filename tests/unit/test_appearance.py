@@ -2,8 +2,8 @@
 
 import pytest
 
-from linux_peripherals_controller.appearance import DEFAULT_COLORS, DEFAULT_PATTERNS, Color, PatternName
-from linux_peripherals_controller.display import DisplayFunction
+from lva_peripherals_controller.appearance import DEFAULT_COLORS, DEFAULT_PATTERNS, Color, PatternName
+from lva_peripherals_controller.display import DisplayFunction
 
 
 class TestColor:

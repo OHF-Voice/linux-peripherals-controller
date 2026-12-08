@@ -9,15 +9,15 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from linux_peripherals_controller.appearance import Color
-from linux_peripherals_controller.button_roles import ButtonRole
-from linux_peripherals_controller.device_config import DeviceConfig
-from linux_peripherals_controller.device_setup import resolve_device
-from linux_peripherals_controller.device_types import SensorKind
-from linux_peripherals_controller.devices import create_device, get_device_type
-from linux_peripherals_controller.devices.base import DeviceCallbacks
-from linux_peripherals_controller.drivers import DriverError, Drivers
-from linux_peripherals_controller.drivers.satellite1 import (
+from lva_peripherals_controller.appearance import Color
+from lva_peripherals_controller.button_roles import ButtonRole
+from lva_peripherals_controller.device_config import DeviceConfig
+from lva_peripherals_controller.device_setup import resolve_device
+from lva_peripherals_controller.device_types import SensorKind
+from lva_peripherals_controller.devices import create_device, get_device_type
+from lva_peripherals_controller.devices.base import DeviceCallbacks
+from lva_peripherals_controller.drivers import DriverError, Drivers
+from lva_peripherals_controller.drivers.satellite1 import (
     PowerContract,
     Satellite1Daemon,
     Satellite1Event,
@@ -26,7 +26,7 @@ from linux_peripherals_controller.drivers.satellite1 import (
     parse_event,
     parse_response,
 )
-from linux_peripherals_controller.hardware_mute import HardwareMute, HardwareMuteType
+from lva_peripherals_controller.hardware_mute import HardwareMute, HardwareMuteType
 
 CAPABILITIES = ["system.health", "environment.get_readings", "led.render", "events.subscribe"]
 

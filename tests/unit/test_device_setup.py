@@ -2,12 +2,12 @@
 
 import pytest
 
-from linux_peripherals_controller.appearance import DEFAULT_COLORS, DEFAULT_PATTERNS, Color, PatternName
-from linux_peripherals_controller.button_roles import ButtonRole
-from linux_peripherals_controller.device_config import ButtonConfig, DeviceConfig, DeviceConfigError, SensorConfig
-from linux_peripherals_controller.device_setup import DEFAULT_BRIGHTNESS, resolve_device
-from linux_peripherals_controller.device_types import ButtonSpec, DeviceType, SensorSpec
-from linux_peripherals_controller.display import DisplayFunction
+from lva_peripherals_controller.appearance import DEFAULT_COLORS, DEFAULT_PATTERNS, Color, PatternName
+from lva_peripherals_controller.button_roles import ButtonRole
+from lva_peripherals_controller.device_config import ButtonConfig, DeviceConfig, DeviceConfigError, SensorConfig
+from lva_peripherals_controller.device_setup import DEFAULT_BRIGHTNESS, resolve_device
+from lva_peripherals_controller.device_types import ButtonSpec, DeviceType, SensorSpec
+from lva_peripherals_controller.display import DisplayFunction
 
 TYPE = DeviceType(
     name="test",

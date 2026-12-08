@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from linux_peripherals_controller.__main__ import run
+from lva_peripherals_controller.__main__ import run
 
 DEVICE = ["--device-type", "respeaker_2mic_v1"]
 
@@ -19,12 +19,12 @@ def _in_tmp_path(tmp_path, monkeypatch):
 @pytest.fixture(autouse=True)
 def _interface_mac(monkeypatch):
     """The network interface has a fixed MAC address, so the tests do not depend on the machine."""
-    monkeypatch.setattr("linux_peripherals_controller.util.get_mac_address", lambda: "4C:77:CB:D4:BC:00")
+    monkeypatch.setattr("lva_peripherals_controller.util.get_mac_address", lambda: "4C:77:CB:D4:BC:00")
 
 
 def run_without_connecting(argv):
     """Run the entry point with simulated hardware, no mDNS, any free port and a controller that returns at once."""
-    with patch("linux_peripherals_controller.__main__.Controller") as controller:
+    with patch("lva_peripherals_controller.__main__.Controller") as controller:
         controller.return_value.run = _done
         run(argv + ["--simulate-hardware", "--enable-zeroconf", "0", "--port", "0"])
     return controller
@@ -50,7 +50,7 @@ def test_run_starts_the_controller_with_the_address_of_lva():
 
 
 def test_run_stops_quietly_on_ctrl_c(caplog):
-    with patch("linux_peripherals_controller.__main__.asyncio.run", side_effect=KeyboardInterrupt), patch("linux_peripherals_controller.__main__._serve", new=MagicMock()):
+    with patch("lva_peripherals_controller.__main__.asyncio.run", side_effect=KeyboardInterrupt), patch("lva_peripherals_controller.__main__._serve", new=MagicMock()):
         with caplog.at_level(logging.INFO):
             run(DEVICE)
     assert "Stopped" in caplog.text
@@ -104,7 +104,7 @@ def test_valid_device_configuration_is_accepted(tmp_path):
 
 
 def test_hardware_that_cannot_be_opened_exits(caplog):
-    with patch("linux_peripherals_controller.__main__.Controller"):
+    with patch("lva_peripherals_controller.__main__.Controller"):
         with pytest.raises(SystemExit) as exit_info:
             run(DEVICE + ["--enable-zeroconf", "0", "--port", "0"])
     assert exit_info.value.code == 1
@@ -144,7 +144,7 @@ def test_invalid_encryption_key_exits(tmp_path, caplog):
 
 
 def test_mac_address_of_the_interface_names_the_device(caplog):
-    with caplog.at_level(logging.INFO), patch("linux_peripherals_controller.__main__.HomeAssistantServer") as server:
+    with caplog.at_level(logging.INFO), patch("lva_peripherals_controller.__main__.HomeAssistantServer") as server:
         server.return_value.start = _port
         server.return_value.stop = _done
         run_without_connecting(DEVICE)
@@ -167,7 +167,7 @@ def test_invalid_mac_address_exits(caplog):
 
 
 def test_no_mac_address_on_the_interface_exits(monkeypatch, caplog):
-    monkeypatch.setattr("linux_peripherals_controller.util.get_mac_address", lambda: None)
+    monkeypatch.setattr("lva_peripherals_controller.util.get_mac_address", lambda: None)
     with pytest.raises(SystemExit) as exit_info:
         run(DEVICE)
     assert exit_info.value.code == 1

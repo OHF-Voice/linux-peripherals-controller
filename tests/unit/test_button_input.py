@@ -3,8 +3,8 @@
 import asyncio
 import logging
 
-from linux_peripherals_controller.button_input import ButtonInput
-from linux_peripherals_controller.press_detection import DetectionConfig
+from lva_peripherals_controller.button_input import ButtonInput
+from lva_peripherals_controller.press_detection import DetectionConfig
 
 
 class Clock:

@@ -4,14 +4,14 @@ from unittest.mock import MagicMock, call
 
 import pytest
 
-from linux_peripherals_controller.animation import DisplayState
-from linux_peripherals_controller.appearance import Color
-from linux_peripherals_controller.button_roles import ButtonRole
-from linux_peripherals_controller.device_config import DeviceConfig
-from linux_peripherals_controller.device_setup import resolve_device
-from linux_peripherals_controller.devices import DEVICE_TYPES, create_device, get_device_type
-from linux_peripherals_controller.devices.base import BaseDevice, DeviceCallbacks
-from linux_peripherals_controller.devices.jabra_speak_410 import (
+from lva_peripherals_controller.animation import DisplayState
+from lva_peripherals_controller.appearance import Color
+from lva_peripherals_controller.button_roles import ButtonRole
+from lva_peripherals_controller.device_config import DeviceConfig
+from lva_peripherals_controller.device_setup import resolve_device
+from lva_peripherals_controller.devices import DEVICE_TYPES, create_device, get_device_type
+from lva_peripherals_controller.devices.base import BaseDevice, DeviceCallbacks
+from lva_peripherals_controller.devices.jabra_speak_410 import (
     LED_FLASHING,
     LED_GREEN_BLINKING,
     LED_GREEN_PARTLY_BLINKING,
@@ -23,11 +23,11 @@ from linux_peripherals_controller.devices.jabra_speak_410 import (
     decode_report,
     led_report,
 )
-from linux_peripherals_controller.display import DisplayFunction
-from linux_peripherals_controller.drivers import DriverError, Drivers
-from linux_peripherals_controller.hardware_mute import HardwareMute
-from linux_peripherals_controller.light import LightState
-from linux_peripherals_controller.lva_status import LvaStatus
+from lva_peripherals_controller.display import DisplayFunction
+from lva_peripherals_controller.drivers import DriverError, Drivers
+from lva_peripherals_controller.hardware_mute import HardwareMute
+from lva_peripherals_controller.light import LightState
+from lva_peripherals_controller.lva_status import LvaStatus
 
 
 def resolved(name, config=None):
@@ -69,7 +69,7 @@ class TestBaseDevice:
 
     def test_pin_of_the_device_configuration_is_used(self):
         drivers = fake_drivers()
-        from linux_peripherals_controller.device_config import ButtonConfig
+        from lva_peripherals_controller.device_config import ButtonConfig
 
         device = BaseDevice(resolved("respeaker_2mic_v1", DeviceConfig(buttons={"button": ButtonConfig(pin=27)})), drivers)
         device.open(DeviceCallbacks())

@@ -3,10 +3,10 @@
 import asyncio
 from unittest.mock import MagicMock
 
-from linux_peripherals_controller.animation import DisplayState
-from linux_peripherals_controller.display import DisplayFunction
-from linux_peripherals_controller.led_output import LedOutput
-from linux_peripherals_controller.light import LightState
+from lva_peripherals_controller.animation import DisplayState
+from lva_peripherals_controller.display import DisplayFunction
+from lva_peripherals_controller.led_output import LedOutput
+from lva_peripherals_controller.light import LightState
 
 STILL = DisplayState(None, None, LightState())
 MOVING = DisplayState(DisplayFunction.LISTENING, None, LightState())

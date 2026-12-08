@@ -1,7 +1,7 @@
 """Unit tests for peripheral_status.py."""
 
-from linux_peripherals_controller.lva_protocol import LvaMessage, build_message
-from linux_peripherals_controller.peripheral_status import PeripheralStatus, connect_messages, status_message
+from lva_peripherals_controller.lva_protocol import LvaMessage, build_message
+from lva_peripherals_controller.peripheral_status import PeripheralStatus, connect_messages, status_message
 
 
 def test_status_message():

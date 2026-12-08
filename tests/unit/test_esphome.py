@@ -24,9 +24,9 @@ from aioesphomeapi.api_pb2 import (  # type: ignore[attr-defined]
 )
 from aioesphomeapi.model import EventInfo, LightInfo, NumberInfo, SwitchInfo
 
-from linux_peripherals_controller.esphome.api_server import create_encryption_key_file, decode_encryption_key, load_encryption_key_file
-from linux_peripherals_controller.esphome.discovery import local_ip_address, service_properties
-from linux_peripherals_controller.esphome.entities import (
+from lva_peripherals_controller.esphome.api_server import create_encryption_key_file, decode_encryption_key, load_encryption_key_file
+from lva_peripherals_controller.esphome.discovery import local_ip_address, service_properties
+from lva_peripherals_controller.esphome.entities import (
     EVENT_TYPES,
     BinarySensorEntity,
     ButtonEventEntity,
@@ -36,10 +36,10 @@ from linux_peripherals_controller.esphome.entities import (
     SwitchEntity,
     TextSensorEntity,
 )
-from linux_peripherals_controller.esphome.server import DeviceInfo, HomeAssistantServer
-from linux_peripherals_controller.light import LightState
+from lva_peripherals_controller.esphome.server import DeviceInfo, HomeAssistantServer
+from lva_peripherals_controller.light import LightState
 
-INFO = DeviceInfo("lpc-test", "Linux Peripheral Controller", "aa:bb:cc:dd:ee:ff", "Test device", "1.0", "46.30.1")
+INFO = DeviceInfo("lpc-test", "LVA Peripheral Controller", "aa:bb:cc:dd:ee:ff", "Test device", "1.0", "46.30.1")
 
 
 class TestEntities:
@@ -157,7 +157,7 @@ class TestWithTheClientOfHomeAssistant:
         server, client, _ = await self.connect()
         try:
             info = await client.device_info()
-            assert (info.name, info.model, info.project_name) == ("lpc-test", "Test device", "Open Home Foundation.Linux Peripheral Controller")
+            assert (info.name, info.model, info.project_name) == ("lpc-test", "Test device", "Open Home Foundation.LVA Peripheral Controller")
             entities, _ = await client.list_entities_services()
             assert [type(e) for e in entities] == [LightInfo, EventInfo, SwitchInfo, NumberInfo]
         finally:

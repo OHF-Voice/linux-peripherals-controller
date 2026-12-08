@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from linux_peripherals_controller.lva_protocol import COMMANDS, REPORTED_EVENTS, LvaEvent, LvaRequest, build_message, lva_url, parse_message
+from lva_peripherals_controller.lva_protocol import COMMANDS, REPORTED_EVENTS, LvaEvent, LvaRequest, build_message, lva_url, parse_message
 
 
 class TestLvaUrl:

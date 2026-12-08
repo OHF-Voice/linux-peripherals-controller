@@ -1,4 +1,4 @@
-"""Entry point of the Linux Peripherals Controller."""
+"""Entry point of the LVA Peripherals Controller."""
 
 import argparse
 import asyncio

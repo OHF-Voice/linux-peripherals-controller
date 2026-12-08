@@ -24,7 +24,7 @@ def run_to_exit(args: Sequence[str], timeout: float = 30.0) -> subprocess.Comple
     :return: The finished process, its log (stdout and stderr) is ``stdout``.
     """
     return subprocess.run(
-        [sys.executable, "-m", "linux_peripherals_controller", *args],
+        [sys.executable, "-m", "lva_peripherals_controller", *args],
         cwd=REPO_DIR,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -47,7 +47,7 @@ class LpcProcess:
         self._command = [
             sys.executable,
             "-m",
-            "linux_peripherals_controller",
+            "lva_peripherals_controller",
             "--debug",
             "--device-type",
             DEVICE_TYPE,
