@@ -1,6 +1,6 @@
 # Behavior Guide
 
-This page describes what Linux Peripheral Controller (LPC) does, from the user's point of view. It is the source of truth for the behavior of LPC: code changes follow it, and a change of the behavior updates it.
+This page describes what LVA Peripheral Controller (LPC) does, from the user's point of view. It is the source of truth for the behavior of LPC: code changes follow it, and a change of the behavior updates it.
 
 > **Status:** implemented as described here. The drivers and device types were written from the examples of LVA and the vendor sources and were not tried on the hardware yet, except the LED bits of the Jabra Speak 410. Only the Satellite1 HAT has a hardware mute (its microphone mute switch), sensors and controls.
 
@@ -60,7 +60,7 @@ built-in defaults  <  device type  <  device configuration
 
 Everything is optional in the device configuration. An empty or missing file means the device type as shipped.
 
-Device types: ReSpeaker 2mic HAT v1 and v2.0, ReSpeaker 4mic HAT, ReSpeaker USB Mic Array v2.0 (XVF3000), Jabra Speak 410, Satellite1 HAT (see [configuration.md](configuration.md#device-types)). Every device type is one file in `linux_peripherals_controller/devices/`, named like the device type. The file describes the hardware and runs it. What most devices need is done the same way for all of them (LEDs that show the patterns, GPIO buttons whose role decides what a press does), and a device file can do something of its own instead: other LEDs (the Jabra shows fixed LED states instead of colors), other buttons (the Jabra reads its buttons over USB), or another function for a press. Such a device file keeps the rules of this page: every press is reported to Home Assistant, and nothing goes to LVA while the child lock is on. More device types are added as new files, without a change to the rest of LPC.
+Device types: ReSpeaker 2mic HAT v1 and v2.0, ReSpeaker 4mic HAT, ReSpeaker USB Mic Array v2.0 (XVF3000), Jabra Speak 410, Satellite1 HAT (see [configuration.md](configuration.md#device-types)). Every device type is one file in `lva_peripherals_controller/devices/`, named like the device type. The file describes the hardware and runs it. What most devices need is done the same way for all of them (LEDs that show the patterns, GPIO buttons whose role decides what a press does), and a device file can do something of its own instead: other LEDs (the Jabra shows fixed LED states instead of colors), other buttons (the Jabra reads its buttons over USB), or another function for a press. Such a device file keeps the rules of this page: every press is reported to Home Assistant, and nothing goes to LVA while the child lock is on. More device types are added as new files, without a change to the rest of LPC.
 
 **Without the hardware.** `--simulate-hardware` opens no hardware: the LEDs are only logged at debug level and no button can be pressed. Everything else (LVA, Home Assistant) works as with the device.
 
@@ -255,7 +255,7 @@ Entities are never reordered or removed once they exist (as in LVA), so Home Ass
 
 ## Bridge to LVA
 
-LPC connects to `ws://<--lva-host>:<--lva-port>/v2`, the [peripheral API version 2](https://github.com/OHF-Voice/linux-voice-assistant/blob/main/docs/peripheral_api/v2.md) of LVA. If the connection is lost, LPC reconnects every few seconds and shows `no_connection` meanwhile. After a reconnect it takes the state from the snapshot that LVA sends.
+LPC connects to `ws://<--lva-host>:<--lva-port>/v2`, the [peripheral API version 2](https://github.com/OHF-Voice/lva-peripheral-controller/blob/main/docs/peripheral_api/v2.md) of LVA. If the connection is lost, LPC reconnects every few seconds and shows `no_connection` meanwhile. After a reconnect it takes the state from the snapshot that LVA sends.
 
 **Events from LVA to LPC** (what LPC shows):
 
