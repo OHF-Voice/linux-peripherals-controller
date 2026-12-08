@@ -6,7 +6,7 @@ from pathlib import Path
 _DIR = Path(__file__).parent
 _PROGRAM_DIR = _DIR.parent
 _VENV_DIR = _PROGRAM_DIR / ".venv"
-_MODULE_DIR = _PROGRAM_DIR / "linux_peripherals_controller"
+_MODULE_DIR = _PROGRAM_DIR / "lva_peripherals_controller"
 _TEST_DIRS = _PROGRAM_DIR / "tests"
 _TEST_RCFILE = _TEST_DIRS / ".pylintrc"
 
