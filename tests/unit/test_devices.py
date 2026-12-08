@@ -206,8 +206,9 @@ class TestJabraLeds:
     def test_led_state_of_the_function(self, function, bits):
         assert led_report(DisplayState(function, None, LightState()), 0.0) == (3, bits, 0)
 
-    def test_error_blinks(self):
-        display = DisplayState(DisplayFunction.PIPELINE_ERROR, None, LightState(), started_at=1.0)
+    @pytest.mark.parametrize("function", [DisplayFunction.PIPELINE_ERROR, DisplayFunction.NO_CONNECTION, DisplayFunction.NO_HOME_ASSISTANT])
+    def test_error_and_lost_connections_blink_red(self, function):
+        display = DisplayState(function, None, LightState(), started_at=1.0)
         assert led_report(display, 1.1) == (3, LED_RED, 0)
         assert led_report(display, 1.3) == (3, 0, 0)
 

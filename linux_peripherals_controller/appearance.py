@@ -47,7 +47,8 @@ class PatternName(StrEnum):
 
 
 DEFAULT_COLORS: Mapping[DisplayFunction, Color] = {
-    DisplayFunction.NO_CONNECTION: Color(255, 0, 0),
+    DisplayFunction.NO_CONNECTION: Color(51, 0, 102),
+    DisplayFunction.NO_HOME_ASSISTANT: Color(128, 0, 255),
     DisplayFunction.TIMER_RINGING: Color(0, 0, 255),
     DisplayFunction.WAKE_WORD: Color(255, 255, 255),
     DisplayFunction.LISTENING: Color(0, 128, 255),
@@ -62,6 +63,7 @@ DEFAULT_COLORS: Mapping[DisplayFunction, Color] = {
 }
 DEFAULT_PATTERNS: Mapping[DisplayFunction, PatternName] = {
     DisplayFunction.NO_CONNECTION: PatternName.PULSE,
+    DisplayFunction.NO_HOME_ASSISTANT: PatternName.PULSE,
     DisplayFunction.TIMER_RINGING: PatternName.BLINK,
     DisplayFunction.WAKE_WORD: PatternName.BLINK,
     DisplayFunction.LISTENING: PatternName.SPIN,

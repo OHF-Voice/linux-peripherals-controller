@@ -37,16 +37,25 @@ class TestNoConnection:
     def test_lva_has_not_said_anything_yet(self):
         assert select(LvaStatus()) == DisplayFunction.NO_CONNECTION
 
-    def test_lva_is_not_connected_to_home_assistant(self):
-        assert select(with_status(lva_status="disconnected")) == DisplayFunction.NO_CONNECTION
+    def test_ringing_timer_wins_before_lva_has_said_anything(self):
+        assert select(LvaStatus(timer_status="ringing")) == DisplayFunction.TIMER_RINGING
 
     def test_link_down_wins_over_everything(self):
         status = with_status(timer_status="ringing", state="listening")
         assert select(status, link=False) == DisplayFunction.NO_CONNECTION
 
+
+class TestNoHomeAssistant:
+    @pytest.mark.parametrize("lva_status", ["disconnected", "starting", "started"])
+    def test_lva_is_not_connected_to_home_assistant(self, lva_status):
+        assert select(with_status(lva_status=lva_status)) == DisplayFunction.NO_HOME_ASSISTANT
+
     def test_lva_without_home_assistant_wins_over_everything_but_a_ringing_timer(self):
         status = with_status(lva_status="disconnected", timer_status="active", state="listening", muted=True)
-        assert select(status) == DisplayFunction.NO_CONNECTION
+        assert select(status) == DisplayFunction.NO_HOME_ASSISTANT
+
+    def test_link_down_wins_over_lva_without_home_assistant(self):
+        assert select(with_status(lva_status="disconnected"), link=False) == DisplayFunction.NO_CONNECTION
 
     def test_ringing_timer_wins_over_lva_without_home_assistant(self):
         assert select(with_status(lva_status="disconnected", timer_status="ringing")) == DisplayFunction.TIMER_RINGING

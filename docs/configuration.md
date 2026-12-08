@@ -39,7 +39,7 @@ Every device type is one file in `linux_peripherals_controller/devices/`, named 
 | `jabra_speak_410` | Jabra Speak 410 (USB, vendor `0b0e`) | fixed states over HID: three green, three green blinking, two green and one blinking, flashing, all red | `call` (`action`), `mute` (`mute`), `volume_up`, `volume_down` |
 | `satellite1` | Satellite1 HAT (FutureProofHomes), through `satellite1d` | 24, set through the daemon | `action` (`action`), `volume_up`, `volume_down` |
 
-The Jabra Speak 410 has no colored LEDs, so `[colors]`, `[patterns]` and `brightness` do not change it, and there is no `LED` light in Home Assistant. It cannot light its whole ring green, at most three LEDs. It shows: listening three LEDs green, the wake word, a reply and an announcement the three blinking, thinking two green and one blinking, a ringing timer flashing, muted the whole ring red, an error and a lost connection blinking red, everything else off. Home Assistant gets a switch per LED bit to try the states on the device, see [behavior.md](behavior.md#entities-of-a-device).
+The Jabra Speak 410 has no colored LEDs, so `[colors]`, `[patterns]` and `brightness` do not change it, and there is no `LED` light in Home Assistant. It cannot light its whole ring green, at most three LEDs. It shows: listening three LEDs green, the wake word, a reply and an announcement the three blinking, thinking two green and one blinking, a ringing timer flashing, muted the whole ring red, an error and a lost connection (`no_connection` and `no_home_assistant` alike) blinking red, everything else off. Home Assistant gets a switch per LED bit to try the states on the device, see [behavior.md](behavior.md#entities-of-a-device).
 
 A button without a GPIO pin of its own (the Jabra, the Satellite1) is read by its device file, so `pin` in the device configuration does not apply to it.
 
@@ -95,12 +95,13 @@ interval = 60          # seconds between two readings
 ```
 
 - `[buttons.<name>]` and `[sensors.<name>]` must name a button or sensor that the device type has, and `[colors]` and `[patterns]` must name a display function that the device type offers. Otherwise LPC exits.
-- The display functions are `no_connection`, `timer_ringing`, `wake_word`, `listening`, `thinking`, `tts`, `announce`, `pipeline_error`, `timer_timeout`, `volume`, `muted` and `timer_active`.
+- The display functions are `no_connection`, `no_home_assistant`, `timer_ringing`, `wake_word`, `listening`, `thinking`, `tts`, `announce`, `pipeline_error`, `timer_timeout`, `volume`, `muted` and `timer_active`.
 - The predefined colors and patterns:
 
 | Display function | Color | Pattern |
 |------------------|-------|---------|
-| `no_connection` | `#ff0000` | `pulse` |
+| `no_connection` | `#330066` (the purple of `no_home_assistant` at 40 %) | `pulse` |
+| `no_home_assistant` | `#8000ff` | `pulse` |
 | `timer_ringing` | `#0000ff` | `blink` |
 | `wake_word` | `#ffffff` | `blink` |
 | `listening` | `#0080ff` | `spin` |
