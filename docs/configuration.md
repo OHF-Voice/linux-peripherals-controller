@@ -95,7 +95,7 @@ interval = 60          # seconds between two readings
 ```
 
 - `[buttons.<name>]` and `[sensors.<name>]` must name a button or sensor that the device type has, and `[colors]` and `[patterns]` must name a display function that the device type offers. Otherwise LPC exits.
-- The display functions are `no_connection`, `no_home_assistant`, `timer_ringing`, `wake_word`, `listening`, `thinking`, `tts`, `announce`, `pipeline_error`, `timer_timeout`, `volume`, `muted` and `timer_active`.
+- The display functions are `no_connection`, `no_home_assistant`, `timer_ringing`, `wake_word`, `listening`, `thinking`, `tts`, `announce`, `pipeline_error`, `wake_word_rejected`, `timer_timeout`, `volume`, `muted` and `timer_active`.
 - The predefined colors and patterns:
 
 | Display function | Color | Pattern |
@@ -109,6 +109,7 @@ interval = 60          # seconds between two readings
 | `tts` | `#00ff00` | `pulse` |
 | `announce` | `#00ff80` | `pulse` |
 | `pipeline_error` | `#ff0000` | `blink` |
+| `wake_word_rejected` | `#ff8000` | `blink` |
 | `timer_timeout` | `#ff8000` | `blink` |
 | `volume` | `#ffffff` | `progress` |
 | `muted` | `#ff0000` | `solid` |

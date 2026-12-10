@@ -201,6 +201,7 @@ class TestJabraLeds:
             (DisplayFunction.ANNOUNCE, LED_GREEN_BLINKING),
             (DisplayFunction.MUTED, LED_RED),
             (DisplayFunction.TIMER_RINGING, LED_FLASHING),
+            (DisplayFunction.WAKE_WORD_REJECTED, 0),
         ],
     )
     def test_led_state_of_the_function(self, function, bits):

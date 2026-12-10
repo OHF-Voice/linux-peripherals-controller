@@ -71,7 +71,8 @@ LED_SWITCHES: Mapping[str, int] = {
 }
 
 # Three green LEDs while listening, the three blinking for the wake word and while it speaks, two green and one blinking while
-# Home Assistant processes, flashing while a timer rings, the whole ring red when muted or on an error.
+# Home Assistant processes, flashing while a timer rings, the whole ring red when muted or on an error, off for a moment when
+# Home Assistant rejects the wake word.
 LED_STATES: Mapping[Optional[DisplayFunction], int] = {
     None: 0,
     DisplayFunction.WAKE_WORD: LED_GREEN_BLINKING,
@@ -83,6 +84,7 @@ LED_STATES: Mapping[Optional[DisplayFunction], int] = {
     DisplayFunction.TIMER_TIMEOUT: LED_FLASHING,
     DisplayFunction.MUTED: LED_RED,
     DisplayFunction.PIPELINE_ERROR: LED_RED,
+    DisplayFunction.WAKE_WORD_REJECTED: 0,
     DisplayFunction.NO_CONNECTION: LED_RED,
     DisplayFunction.NO_HOME_ASSISTANT: LED_RED,
     DisplayFunction.VOLUME: 0,

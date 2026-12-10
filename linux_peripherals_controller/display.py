@@ -25,6 +25,7 @@ class DisplayFunction(StrEnum):
     TTS = "tts"
     ANNOUNCE = "announce"
     PIPELINE_ERROR = "pipeline_error"
+    WAKE_WORD_REJECTED = "wake_word_rejected"
     TIMER_TIMEOUT = "timer_timeout"
     VOLUME = "volume"
     MUTED = "muted"
@@ -33,6 +34,7 @@ class DisplayFunction(StrEnum):
 
 DEFAULT_TRANSIENT_SECONDS: Mapping[DisplayFunction, float] = {
     DisplayFunction.PIPELINE_ERROR: 1.5,
+    DisplayFunction.WAKE_WORD_REJECTED: 0.5,
     DisplayFunction.TIMER_TIMEOUT: 3.0,
     DisplayFunction.VOLUME: 1.0,
 }
@@ -57,7 +59,7 @@ class TransientDisplay:
 def start_transient(name: str, now: float, durations: Optional[Mapping[DisplayFunction, float]] = None) -> Optional[TransientDisplay]:
     """
     Start a function that is shown for a short time.
-    :param name: Name of the function (``pipeline_error``, ``timer_timeout`` or ``volume``).
+    :param name: Name of the function (``pipeline_error``, ``wake_word_rejected``, ``timer_timeout`` or ``volume``).
     :param now: The current time.
     :param durations: How long each of them is shown, in seconds. ``DEFAULT_TRANSIENT_SECONDS`` when None.
     :return: The running display, None if the name is not such a function.
@@ -81,7 +83,7 @@ def select_display_function(status: LvaStatus, link_connected: bool, transient: 
     :param now: The current time.
     :return: The function with the highest priority, None if the LEDs show the background (the light of Home Assistant).
     Order: no connection to LVA, ringing timer, no connection of LVA to Home Assistant, voice pipeline, short functions (error,
-    timeout, volume), muted, counting timer. A timer rings also while LVA is not connected to Home Assistant, so it wins over that.
+    rejected wake word, timeout, volume), muted, counting timer. A timer rings also while LVA is not connected to Home Assistant, so it wins over that.
     Until LVA has reported its status, the connection to LVA counts as not complete yet (``no_connection``). A paused timer has
     no function.
     """

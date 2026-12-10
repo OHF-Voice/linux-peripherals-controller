@@ -62,6 +62,8 @@ _STATUS_EVENTS: dict[str, tuple[str, str, type]] = {
     "timer_remaining_percentage": ("percentage", "timer_remaining_percentage", int),
     "media_player_status": ("status", "media_player_status", str),
 }
+# States that LVA follows with idle at once, so they are shown for a short time
+_SIGNAL_STATES = ("pipeline_error", "wake_word_rejected")
 _MUTE_STATUSES = {"muted": True, "unmuted": False}
 
 
@@ -70,8 +72,8 @@ def apply_event(status: LvaStatus, event: LvaEvent) -> StatusUpdate:
     Take an event of LVA into account.
     :param status: The status before the event.
     :param event: The event of LVA.
-    :return: The new status. ``transient`` names the display function to show for a short time: the state ``pipeline_error``, a
-    ringing timer that stopped on its own (``auto_stopped`` in ``timer_status``) and a changed volume, but not the first volume LVA
+    :return: The new status. ``transient`` names the display function to show for a short time: the state ``pipeline_error`` or
+    ``wake_word_rejected``, a ringing timer that stopped on its own (``auto_stopped`` in ``timer_status``) and a changed volume, but not the first volume LVA
     reports. Events that are not known, or have invalid data, change nothing.
     """
     if event.name == "mute_status":
@@ -120,8 +122,8 @@ def _parse_timer(raw: Any) -> Optional[LvaTimer]:
 
 
 def _transient_after(status: LvaStatus, event: LvaEvent, attribute: str, value: Any) -> Optional[str]:
-    if attribute == "state" and value == "pipeline_error":
-        return "pipeline_error"
+    if attribute == "state" and value in _SIGNAL_STATES:
+        return str(value)
     if attribute == "timer_status" and event.data.get("auto_stopped") is True:
         return "timer_timeout"
     if attribute == "volume" and status.volume is not None and status.volume != value:
