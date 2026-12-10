@@ -129,6 +129,15 @@ async def test_pipeline_error_is_shown_although_the_state_is_idle_again_at_once(
 
 
 @pytest.mark.asyncio
+async def test_rejected_wake_word_ends_its_function_and_flashes_although_idle_follows_at_once():
+    controller, shown = make_controller()
+    controller._handle_connection(True)  # pylint: disable=protected-access
+    feed(controller, *CONNECTED, ("state", {"state": "wake_word"}), ("state", {"state": "wake_word_rejected"}), ("state", {"state": "idle"}))
+    assert controller.display == DisplayFunction.WAKE_WORD_REJECTED
+    assert shown == [None, DisplayFunction.WAKE_WORD, DisplayFunction.WAKE_WORD_REJECTED]
+
+
+@pytest.mark.asyncio
 async def test_speech_detected_shows_listening():
     controller, _ = make_controller()
     controller._handle_connection(True)  # pylint: disable=protected-access

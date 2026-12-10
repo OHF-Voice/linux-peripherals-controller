@@ -56,6 +56,19 @@ async def test_pipeline_error_is_shown_for_a_short_time_and_then_ends(fake_lva: 
     assert 1.0 <= time.monotonic() - shown_at < 3.0
 
 
+async def test_rejected_wake_word_is_shown_for_a_moment_and_then_ends(fake_lva: FakeLva, lpc: LpcProcess) -> None:
+    """The state wake_word_rejected shows its function for a short time even though LVA sends idle right after it, then the display returns."""
+    mark = lpc.log_mark()
+
+    await fake_lva.send_event("state", {"state": "wake_word"})
+    await lpc.wait_for_display("wake_word", mark)
+    await fake_lva.send_event("state", {"state": "wake_word_rejected"})
+    await fake_lva.send_event("state", {"state": "idle"})
+    await lpc.wait_for_display(None, mark)
+
+    assert lpc.displays_since(mark) == ["wake_word", "wake_word_rejected", "None"]
+
+
 async def test_ringing_timer_wins_over_the_voice_pipeline(fake_lva: FakeLva, lpc: LpcProcess) -> None:
     """A ringing timer is shown over a running request, and the request shows again when the timer is stopped."""
     start = lpc.log_mark()

@@ -73,6 +73,11 @@ class TestSignals:
         assert update.transient == "pipeline_error"
         assert update.status.state == "pipeline_error"
 
+    def test_the_state_wake_word_rejected_is_a_signal(self):
+        update = apply_event(LvaStatus(state="wake_word"), event("state", state="wake_word_rejected"))
+        assert update.transient == "wake_word_rejected"
+        assert update.status.state == "wake_word_rejected"
+
     def test_pipeline_error_is_no_event_of_its_own_any_more(self):
         update = apply_event(LvaStatus(state="idle"), event("pipeline_error", reason="x"))
         assert update.transient is None

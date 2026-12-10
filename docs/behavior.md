@@ -91,6 +91,7 @@ These functions show the state of the assistant on the LEDs. They follow the [ev
 | `tts` | The assistant speaks. |
 | `announce` | An announcement plays. |
 | `pipeline_error` | The voice pipeline failed. Shown once for a short time (three red flashes in the default pattern), then the previous display returns. |
+| `wake_word_rejected` | Home Assistant checked the wake word and rejected it as a false detection. Shown once for a short time (one orange flash in the default pattern), then the previous display returns. |
 | `muted` | The microphone is muted. |
 | `timer_active` | A timer counts down. The time left in percent of the whole duration (`timer_remaining_percentage` of LVA) is the amount shown, for example as a progress ring. A paused timer shows nothing. |
 | `timer_ringing` | A timer rings. LVA rings timers also while it is not connected to Home Assistant, so this is shown over `no_home_assistant` then. |
@@ -107,7 +108,7 @@ Several things can be true at once, so the display follows a fixed order, highes
 2. `timer_ringing`
 3. `no_connection` while LVA has not reported its status yet, `no_home_assistant` while LVA is not connected to Home Assistant
 4. `wake_word`, `listening`, `thinking`, `tts`, `announce`
-5. `pipeline_error`, `timer_timeout` and `volume` (short, over everything below them)
+5. `pipeline_error`, `wake_word_rejected`, `timer_timeout` and `volume` (short, over everything below them)
 6. `muted`
 7. `timer_active`
 8. The background: the light of Home Assistant, see below.
@@ -265,7 +266,7 @@ LPC connects to `ws://<--lva-host>:<--lva-port>/v2`, the [peripheral API version
 | LVA event | Effect in LPC |
 |-----------|---------------|
 | `lva_status` | Every status but `connected` (`starting`, `started`, `disconnected`: LVA is not connected to Home Assistant) shows `no_home_assistant`, unless a timer rings. Before the first `lva_status`, `no_connection` is shown. |
-| `state` | `wake_word`, `listening`, `thinking`, `tts`, `announce` show the matching function. `speech_detected` (Home Assistant hears speech) shows `listening`. `pipeline_error` shows `pipeline_error` for a short time, LVA sends `idle` right after it. `idle` shows none. The `action` role uses the state. |
+| `state` | `wake_word`, `listening`, `thinking`, `tts`, `announce` show the matching function. `speech_detected` (Home Assistant hears speech) shows `listening`. `pipeline_error` shows `pipeline_error` for a short time, LVA sends `idle` right after it. `wake_word_rejected` works the same way and shows `wake_word_rejected`. `idle` shows none. The `action` role uses the state. |
 | `mute_status` | `muted` function (`status` is `muted` or `unmuted`). |
 | `volume_status` | `volume` function, with the volume as the amount shown. Not shown for the first value after a connect. |
 | `timer_status` | `active` shows `timer_active`, `ringing` shows `timer_ringing`. `paused` (only paused timers left) shows none. `idle` with `auto_stopped: true` (the last ringing timer stopped on its own) shows `timer_timeout`. It describes the timer that LVA shows: a ringing one, else the one that counts down and ends first, else a paused one. |

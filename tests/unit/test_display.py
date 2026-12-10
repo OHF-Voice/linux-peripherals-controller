@@ -17,7 +17,7 @@ def with_status(**changes):
 
 
 class TestStartTransient:
-    @pytest.mark.parametrize("name", ["pipeline_error", "timer_timeout", "volume"])
+    @pytest.mark.parametrize("name", ["pipeline_error", "wake_word_rejected", "timer_timeout", "volume"])
     def test_ends_after_its_duration(self, name):
         transient = start_transient(name, now=10.0)
         assert transient == TransientDisplay(DisplayFunction(name), 10.0 + DEFAULT_TRANSIENT_SECONDS[DisplayFunction(name)])
