@@ -39,6 +39,11 @@ class TestContext:
     def test_stops_a_ringing_timer_first(self, state):
         assert names(PressAction.CONTEXT, status=with_status(timer_status="ringing", state=state)) == ["timer_stop"]
 
+    def test_a_second_press_stops_the_reply_after_the_timer(self):
+        ringing = with_status(timer_status="ringing", state="tts")
+        assert names(PressAction.CONTEXT, status=ringing) == ["timer_stop"]
+        assert names(PressAction.CONTEXT, status=with_status(timer_status="idle", state="tts")) == ["listening_stop"]
+
 
 class TestActions:
     @pytest.mark.parametrize("action", ["listening_start", "listening_stop", "volume_up", "volume_down", "volume_silent", "timer_stop"])

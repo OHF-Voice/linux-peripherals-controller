@@ -187,6 +187,8 @@ The microphone mute switch of the Satellite1 HAT is not a button, see [Hardware 
 | `listening`, `speech_detected`, `thinking`, `tts` or `announce` | `listening_stop` |
 | Anything else | `listening_start` |
 
+A ringing timer comes first. If it rings while a reply or an announcement plays, the first press only stops the timer and the reply goes on. A second single press stops the reply, as long as it is still playing. The two presses have to be more than 250 ms apart, otherwise they are one double press, see [Press types](#press-types). The stop word of LVA stops both at once.
+
 The state comes from LVA. Without a connection to LVA, a press does nothing towards LVA and is logged. The report to Home Assistant does not depend on it, see above.
 
 **No button sounds.** LPC does not send `button_pressed`, so LVA plays no sound for a double, triple or long press of a button of LPC.
