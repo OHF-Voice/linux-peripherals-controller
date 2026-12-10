@@ -8,7 +8,7 @@ import pytest
 from aioesphomeapi.api_pb2 import EventResponse, SwitchStateResponse  # type: ignore[attr-defined]
 
 from linux_peripherals_controller.animation import DisplayState
-from linux_peripherals_controller.button_roles import ButtonRole
+from linux_peripherals_controller.button_actions import PressAction, PressActions
 from linux_peripherals_controller.device_config import DeviceConfig
 from linux_peripherals_controller.device_runner import DeviceRunner
 from linux_peripherals_controller.device_setup import resolve_device
@@ -68,7 +68,7 @@ TYPE = DeviceType(
     name="test",
     description="Test device",
     leds=LedSpec("apa102", 3),
-    buttons=(ButtonSpec("talk", ButtonRole.ACTION, pin=17), ButtonSpec("volume_up", ButtonRole.VOLUME_UP)),
+    buttons=(ButtonSpec("talk", PressActions(single=PressAction.CONTEXT), pin=17), ButtonSpec("volume_up", PressActions(single=PressAction.VOLUME_UP))),
     sensors=(
         SensorSpec("temperature", interval=0.01),
         SensorSpec("jack", interval=None, kind=SensorKind.BINARY),
@@ -117,7 +117,7 @@ class TestEntities:
         device_type = DeviceType(
             name="named",
             description="Device with display names",
-            buttons=(ButtonSpec("btn_a", ButtonRole.ACTION, display_name="Button A"),),
+            buttons=(ButtonSpec("btn_a", PressActions(single=PressAction.CONTEXT), display_name="Button A"),),
             sensors=(SensorSpec("usb_c_voltage", interval=None, display_name="USB-C voltage"),),
             controls=(ControlSpec("amp", 0, 20, display_name="Amplifier"),),
         )
@@ -189,9 +189,9 @@ class TestButtons:
         controller, home_assistant = attach(runner)
         with caplog.at_level(logging.DEBUG):
             runner._handle_press("talk", "single")  # pylint: disable=protected-access
-        controller.send_messages.assert_called_once_with((LvaMessage("listening_start"), LvaMessage("button_pressed", {"press": "single"})))
+        controller.send_messages.assert_called_once_with((LvaMessage("listening_start"),))
         home_assistant.broadcast.assert_called_once_with([EventResponse(key=1, event_type="single_press")])
-        assert "Button 'talk': single press of action: listening_start" in caplog.text
+        assert "Button 'talk': single press (context): listening_start" in caplog.text
 
     async def test_child_lock_keeps_lva_out_but_not_home_assistant(self):
         runner, _, saved = make_runner()

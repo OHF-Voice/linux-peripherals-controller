@@ -8,7 +8,7 @@ Example::
     brightness = 0.5
 
     [buttons.button]
-    role = "mute"
+    double = "mute"
 
     [colors]
     listening = "#0000ff"
@@ -28,8 +28,9 @@ from pathlib import Path
 from typing import Any, Callable, Mapping, Optional, TypeVar
 
 from .appearance import Color, PatternName
-from .button_roles import ButtonRole
+from .button_actions import PressAction
 from .display import DisplayFunction
+from .lva_protocol import PRESS_TYPES
 
 T = TypeVar("T")
 
@@ -40,9 +41,13 @@ class DeviceConfigError(ValueError):
 
 @dataclass(frozen=True)
 class ButtonConfig:
-    """Settings of one button. None means: as the device type says."""
+    """
+    Settings of one button.
+    :param actions: The actions that are set, by press type. The other press types do what the device type says.
+    :param pin: None means: as the device type says.
+    """
 
-    role: Optional[ButtonRole] = None
+    actions: Mapping[str, PressAction] = field(default_factory=dict)
     pin: Optional[int] = None
 
 
@@ -129,18 +134,23 @@ def _tables(value: Any, path: str, source: str, read: Callable[[Mapping[str, Any
 
 
 def _button(table: Mapping[str, Any], path: str, source: str) -> ButtonConfig:
-    _check_keys(table, ("role", "pin"), path, source)
-    role = pin = None
     if "role" in table:
-        try:
-            role = ButtonRole(table["role"])
-        except ValueError:
-            raise _fail(source, f"{path}.role", f"{table['role']!r} is not a role, allowed: {', '.join(r.value for r in ButtonRole)}") from None
+        raise _fail(source, f"{path}.role", f"roles were replaced by an action per press type ({', '.join(PRESS_TYPES)})")
+    _check_keys(table, (*PRESS_TYPES, "pin"), path, source)
+    actions = {press: _action(table[press], f"{path}.{press}", source) for press in PRESS_TYPES if press in table}
+    pin = None
     if "pin" in table:
         pin = table["pin"]
         if isinstance(pin, bool) or not isinstance(pin, int) or pin < 0:
             raise _fail(source, f"{path}.pin", f"{pin!r} is not a pin number")
-    return ButtonConfig(role, pin)
+    return ButtonConfig(actions, pin)
+
+
+def _action(value: Any, path: str, source: str) -> PressAction:
+    try:
+        return PressAction(value)
+    except ValueError:
+        raise _fail(source, path, f"{value!r} is not an action, allowed: {', '.join(a.value for a in PressAction)}") from None
 
 
 def _sensor(table: Mapping[str, Any], path: str, source: str) -> SensorConfig:

@@ -6,7 +6,7 @@ import pytest
 
 from linux_peripherals_controller.animation import DisplayState
 from linux_peripherals_controller.appearance import Color
-from linux_peripherals_controller.button_roles import ButtonRole
+from linux_peripherals_controller.button_actions import PressAction, PressActions
 from linux_peripherals_controller.device_config import DeviceConfig
 from linux_peripherals_controller.device_setup import resolve_device
 from linux_peripherals_controller.devices import DEVICE_TYPES, create_device, get_device_type
@@ -102,10 +102,10 @@ class TestBaseDevice:
         assert device.is_animated(DisplayState(DisplayFunction.LISTENING, None, LightState()))
         assert not device.is_animated(DisplayState(DisplayFunction.MUTED, None, LightState()))
 
-    def test_decide_press_uses_the_role(self):
+    def test_decide_press_uses_the_actions(self):
         device = BaseDevice(resolved("respeaker_2mic_v1"), fake_drivers())
         action = device.decide_press(device.device.buttons[0], "single", LvaStatus(state="idle"), True, False)
-        assert [c.name for c in action.commands] == ["listening_start", "button_pressed"]
+        assert [c.name for c in action.commands] == ["listening_start"]
 
     def test_volume_buttons_repeat(self):
         device = BaseDevice(resolved("jabra_speak_410"), fake_drivers())
@@ -276,5 +276,10 @@ class TestJabraLeds:
         assert "LED bits switched in Home Assistant: 0x02" in caplog.text
 
     def test_buttons_keep_their_roles(self):
-        roles = {b.name: b.role for b in resolved("jabra_speak_410").buttons}
-        assert roles == {"call": ButtonRole.ACTION, "mute": ButtonRole.MUTE, "volume_up": ButtonRole.VOLUME_UP, "volume_down": ButtonRole.VOLUME_DOWN}
+        actions = {b.name: b.actions for b in resolved("jabra_speak_410").buttons}
+        assert actions == {
+            "call": PressActions(single=PressAction.CONTEXT),
+            "mute": PressActions(single=PressAction.MUTE),
+            "volume_up": PressActions(single=PressAction.VOLUME_UP),
+            "volume_down": PressActions(single=PressAction.VOLUME_DOWN),
+        }

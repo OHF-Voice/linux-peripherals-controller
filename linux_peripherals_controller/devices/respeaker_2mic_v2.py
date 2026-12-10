@@ -7,7 +7,7 @@ codec differs, which is not LPC's business. The LED count of 3 is taken from v1,
 
 from __future__ import annotations
 
-from ..button_roles import ButtonRole
+from ..button_actions import PressAction, PressActions
 from ..device_types import ButtonSpec, DeviceType, LedSpec
 from .base import BaseDevice
 
@@ -15,7 +15,7 @@ DEVICE_TYPE = DeviceType(
     name="respeaker_2mic_v2",
     description="ReSpeaker 2-Mic Pi HAT v2.0 with TLV320AIC3x codec: 3 APA102 LEDs on SPI0 and one button on GPIO 17",
     leds=LedSpec("apa102", 3, {"spi_bus": 0, "spi_device": 0, "spi_speed_hz": 8_000_000}),
-    buttons=(ButtonSpec("button", ButtonRole.ACTION, pin=17),),
+    buttons=(ButtonSpec("button", PressActions(single=PressAction.CONTEXT), pin=17),),
 )
 
 

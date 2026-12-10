@@ -3,7 +3,7 @@
 import pytest
 
 from linux_peripherals_controller.appearance import DEFAULT_COLORS, DEFAULT_PATTERNS, Color, PatternName
-from linux_peripherals_controller.button_roles import ButtonRole
+from linux_peripherals_controller.button_actions import PressAction, PressActions
 from linux_peripherals_controller.device_config import ButtonConfig, DeviceConfig, DeviceConfigError, SensorConfig
 from linux_peripherals_controller.device_setup import DEFAULT_BRIGHTNESS, resolve_device
 from linux_peripherals_controller.device_types import ButtonSpec, DeviceType, SensorSpec
@@ -12,7 +12,7 @@ from linux_peripherals_controller.display import DisplayFunction
 TYPE = DeviceType(
     name="test",
     description="a test device",
-    buttons=(ButtonSpec("main", ButtonRole.ACTION, pin=17, display_name="Main button"), ButtonSpec("side", ButtonRole.USER)),
+    buttons=(ButtonSpec("main", PressActions(single=PressAction.CONTEXT), pin=17, display_name="Main button"), ButtonSpec("side", PressActions())),
     sensors=(SensorSpec("temperature", 30.0, display_name="Room temperature"),),
     colors={DisplayFunction.LISTENING: Color(1, 1, 1)},
     patterns={DisplayFunction.LISTENING: PatternName.SOLID},
@@ -71,18 +71,18 @@ class TestBrightness:
 class TestButtons:
     def test_as_the_device_type_says(self):
         buttons = {b.name: b for b in resolve().buttons}
-        assert (buttons["main"].role, buttons["main"].pin) == (ButtonRole.ACTION, 17)
+        assert (buttons["main"].actions, buttons["main"].pin) == (PressActions(single=PressAction.CONTEXT), 17)
         assert buttons["side"].pin is None
 
     def test_configuration_replaces_one_value_at_a_time(self):
-        config = DeviceConfig(buttons={"main": ButtonConfig(role=ButtonRole.MUTE)})
+        config = DeviceConfig(buttons={"main": ButtonConfig(actions={"double": PressAction.MUTE})})
         main = {b.name: b for b in resolve(config).buttons}["main"]
-        assert (main.role, main.pin) == (ButtonRole.MUTE, 17)
+        assert (main.actions, main.pin) == (PressActions(single=PressAction.CONTEXT, double=PressAction.MUTE), 17)
 
     def test_configuration_can_change_the_pin(self):
         config = DeviceConfig(buttons={"main": ButtonConfig(pin=26)})
         main = {b.name: b for b in resolve(config).buttons}["main"]
-        assert (main.role, main.pin) == (ButtonRole.ACTION, 26)
+        assert (main.actions, main.pin) == (PressActions(single=PressAction.CONTEXT), 26)
 
     def test_button_that_the_device_type_does_not_have_is_refused(self):
         with pytest.raises(DeviceConfigError) as error:

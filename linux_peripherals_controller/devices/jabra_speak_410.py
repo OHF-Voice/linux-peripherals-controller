@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from typing import Callable, List, Mapping, Optional, Tuple
 
 from ..animation import DisplayState
-from ..button_roles import ButtonRole
+from ..button_actions import PressAction, PressActions
 from ..device_setup import ResolvedDevice
 from ..device_types import ButtonSpec, DeviceType
 from ..display import DisplayFunction
@@ -96,10 +96,10 @@ DEVICE_TYPE = DeviceType(
     name="jabra_speak_410",
     description="Jabra Speak 410 (USB, vendor 0b0e): call, mute and volume buttons and fixed LED states over HID",
     buttons=(
-        ButtonSpec("call", ButtonRole.ACTION),
-        ButtonSpec("mute", ButtonRole.MUTE),
-        ButtonSpec("volume_up", ButtonRole.VOLUME_UP),
-        ButtonSpec("volume_down", ButtonRole.VOLUME_DOWN),
+        ButtonSpec("call", PressActions(single=PressAction.CONTEXT)),
+        ButtonSpec("mute", PressActions(single=PressAction.MUTE)),
+        ButtonSpec("volume_up", PressActions(single=PressAction.VOLUME_UP)),
+        ButtonSpec("volume_down", PressActions(single=PressAction.VOLUME_DOWN)),
     ),
 )
 

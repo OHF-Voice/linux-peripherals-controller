@@ -2,12 +2,12 @@
 
 A device file in ``devices/`` describes its device type (``DEVICE_TYPE``) and has a ``Device`` class derived from ``BaseDevice``.
 What ``BaseDevice`` does fits most devices: it opens the LEDs of the device type and a GPIO button per button with a pin, renders
-the patterns onto the LEDs and lets the role of a button decide what a press does. A device file replaces only what its hardware
+the patterns onto the LEDs and lets the actions of a button decide what a press does. A device file replaces only what its hardware
 does differently, for example:
 
 - ``open()`` / ``open_leds()`` / ``close()``: other hardware (a USB device, a pin that powers the LEDs, LEDs behind a daemon).
 - ``draw()`` / ``is_animated()``: LEDs that are not a strip of colors, for example the fixed LED states of a speakerphone.
-- ``decide_press()``: a button that does something else than its role, for one press type or in one state of the assistant.
+- ``decide_press()``: a button that does something else than its actions, for one press type or in one state of the assistant.
 - ``hardware_mute`` / ``switch_hardware_mute()``: a microphone mute of the hardware.
 - ``read_sensor()`` / ``report_sensor()``: the sensors of the device type, read at their interval or reported by the device.
 - ``read_control()`` / ``set_control()``: the settings of the hardware that Home Assistant can change.
@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from typing import Callable, List, Optional, Union
 
 from ..animation import DisplayState, is_animated, render, scene_for
-from ..button_roles import ButtonAction, decide_button_action, detection_for_role
+from ..button_actions import PressDecision, decide_press_action, detection_for_actions
 from ..device_setup import ResolvedButton, ResolvedDevice
 from ..drivers import Closable, DriverError, Drivers, LedStrip
 from ..esphome.entities import Entity
@@ -134,12 +134,12 @@ class BaseDevice:
         return is_animated(scene_for(display, self.device.colors, self.device.patterns, self.device.brightness))
 
     def detection_for(self, button: ResolvedButton) -> DetectionConfig:
-        """How the presses of a button are told apart. By default by its role, the volume buttons repeat."""
-        return detection_for_role(button.role)
+        """How the presses of a button are told apart. By default by its actions, a volume button repeats."""
+        return detection_for_actions(button.actions)
 
-    def decide_press(self, button: ResolvedButton, press: str, status: LvaStatus, link_connected: bool, child_lock: bool) -> ButtonAction:
+    def decide_press(self, button: ResolvedButton, press: str, status: LvaStatus, link_connected: bool, child_lock: bool) -> PressDecision:
         """
-        Decide what a press does. By default by the role of the button, see ``decide_button_action()``.
+        Decide what a press does. By default by the actions of the button, see ``decide_press_action()``.
         :param button: The button.
         :param press: ``single``, ``double``, ``triple``, ``long`` or ``repeat``.
         :param status: The status of LVA.
@@ -148,7 +148,7 @@ class BaseDevice:
         :return: The commands for LVA and whether the press is reported to Home Assistant. A device that replaces it keeps the
         rules of ``docs/behavior.md``: every press is reported to Home Assistant, nothing goes to LVA while the child lock is on.
         """
-        return decide_button_action(button.role, press, status, link_connected, child_lock)
+        return decide_press_action(button.actions, press, status, link_connected, child_lock)
 
     @property
     def hardware_mute(self) -> HardwareMute:

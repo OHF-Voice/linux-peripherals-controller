@@ -30,16 +30,18 @@ Docker Compose only:
 
 Every device type is one file in `linux_peripherals_controller/devices/`, named like the device type. It describes the hardware and runs it, and it can do things of its own (for example its own LED states or what a button does).
 
-| Device type | Device | LEDs | Buttons (default role) |
+| Device type | Device | LEDs | Buttons (default single press) |
 |-------------|--------|------|------------------------|
-| `respeaker_2mic_v1` | ReSpeaker 2-Mic Pi HAT v1 (WM8960 codec) | 3 APA102 on SPI0 (`/dev/spidev0.0`) | `button` on GPIO 17 (`action`) |
-| `respeaker_2mic_v2` | ReSpeaker 2-Mic Pi HAT v2.0 (TLV320AIC3x codec) | 3 APA102 on SPI0 (`/dev/spidev0.0`) | `button` on GPIO 17 (`action`) |
+| `respeaker_2mic_v1` | ReSpeaker 2-Mic Pi HAT v1 (WM8960 codec) | 3 APA102 on SPI0 (`/dev/spidev0.0`) | `button` on GPIO 17 (`context`) |
+| `respeaker_2mic_v2` | ReSpeaker 2-Mic Pi HAT v2.0 (TLV320AIC3x codec) | 3 APA102 on SPI0 (`/dev/spidev0.0`) | `button` on GPIO 17 (`context`) |
 | `respeaker_4mic` | ReSpeaker 4-Mic Array HAT (AC108 codec) | 12 APA102 on SPI0 (`/dev/spidev0.1`), powered by GPIO 5 | none |
 | `respeaker_xvf3000` | ReSpeaker USB Mic Array v2.0 with XMOS XVF3000 (USB `2886:0018`) | 12, set over USB | none |
-| `jabra_speak_410` | Jabra Speak 410 (USB, vendor `0b0e`) | fixed states over HID: three green, three green blinking, two green and one blinking, flashing, all red | `call` (`action`), `mute` (`mute`), `volume_up`, `volume_down` |
-| `satellite1` | Satellite1 HAT (FutureProofHomes), through `satellite1d` | 24, set through the daemon | `action` (`action`), `volume_up`, `volume_down` |
+| `jabra_speak_410` | Jabra Speak 410 (USB, vendor `0b0e`) | fixed states over HID: three green, three green blinking, two green and one blinking, flashing, all red | `call` (`context`), `mute` (`mute`), `volume_up`, `volume_down` |
+| `satellite1` | Satellite1 HAT (FutureProofHomes), through `satellite1d` | 24, set through the daemon | `action` (`context`), `volume_up`, `volume_down` |
 
 The Jabra Speak 410 has no colored LEDs, so `[colors]`, `[patterns]` and `brightness` do not change it, and there is no `LED` light in Home Assistant. It cannot light its whole ring green, at most three LEDs. It shows: listening three LEDs green, the wake word, a reply and an announcement the three blinking, thinking two green and one blinking, a ringing timer flashing, muted the whole ring red, an error and a lost connection (`no_connection` and `no_home_assistant` alike) blinking red, everything else off. Home Assistant gets a switch per LED bit to try the states on the device, see [behavior.md](behavior.md#entities-of-a-device).
+
+What each action does is described in [behavior.md](behavior.md#actions). The call button of the Jabra and the buttons of the Satellite1 never report a long press, so a `long` action has no effect on them.
 
 A button without a GPIO pin of its own (the Jabra, the Satellite1) is read by its device file, so `pin` in the device configuration does not apply to it.
 
@@ -76,9 +78,12 @@ LPC reads the whole file at startup. A key that is not known, or a value that is
 brightness = 0.5
 
 # Settings of a button of the device type, by its name.
-# Every press of every button is reported to Home Assistant, whatever the role.
+# One action per press type. A press type that is not set does what the device type says.
+# Every press of every button is reported to Home Assistant, whatever the action.
 [buttons.button]
-role = "mute"          # action, volume_up, volume_down, mute or user
+single = "context"     # none, context, listening_start, listening_stop, mute,
+double = "mute"        # volume_up, volume_down, volume_silent or timer_stop
+long = "volume_silent"
 pin = 17               # GPIO pin (BCM), when it differs from the device type
 
 # Color of a display function, #rrggbb

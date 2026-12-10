@@ -12,7 +12,7 @@ from enum import StrEnum
 from typing import FrozenSet, Mapping, Optional, Tuple
 
 from .appearance import Color, PatternName
-from .button_roles import ButtonRole
+from .button_actions import PressActions
 from .display import DisplayFunction
 
 
@@ -28,12 +28,12 @@ class LedSpec:
 @dataclass(frozen=True)
 class ButtonSpec:
     """
-    A button of a device, with the role it has by default.
+    A button of a device, with the actions it has by default.
     :param display_name: Name in Home Assistant. None builds it from ``name`` (``volume_up`` becomes ``Volume up``).
     """
 
     name: str
-    role: ButtonRole
+    actions: PressActions = PressActions()
     pin: Optional[int] = None
     display_name: Optional[str] = None
 
