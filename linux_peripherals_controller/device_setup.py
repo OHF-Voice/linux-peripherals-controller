@@ -6,11 +6,12 @@ configuration. The result is what the rest of LPC uses. The function opens no ha
 
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass
 from typing import Mapping, Optional, Tuple
 
 from .appearance import DEFAULT_COLORS, DEFAULT_PATTERNS, Color, PatternName
-from .button_roles import ButtonRole
+from .button_actions import PressActions
 from .device_config import DeviceConfig, DeviceConfigError
 from .device_types import ButtonSpec, DeviceType, SensorKind
 from .display import DisplayFunction
@@ -23,7 +24,7 @@ class ResolvedButton:
     """A button as it is used."""
 
     name: str
-    role: ButtonRole
+    actions: PressActions
     pin: Optional[int]
     display_name: Optional[str] = None
 
@@ -82,8 +83,9 @@ def resolve_device(device_type: DeviceType, config: DeviceConfig, source: str = 
 def _resolve_button(spec: ButtonSpec, config: DeviceConfig) -> ResolvedButton:
     own = config.buttons.get(spec.name)
     if own is None:
-        return ResolvedButton(spec.name, spec.role, spec.pin, spec.display_name)
-    return ResolvedButton(spec.name, spec.role if own.role is None else own.role, spec.pin if own.pin is None else own.pin, spec.display_name)
+        return ResolvedButton(spec.name, spec.actions, spec.pin, spec.display_name)
+    actions = dataclasses.replace(spec.actions, **own.actions)
+    return ResolvedButton(spec.name, actions, spec.pin if own.pin is None else own.pin, spec.display_name)
 
 
 def _sensor_interval(name: str, default: Optional[float], config: DeviceConfig) -> Optional[float]:

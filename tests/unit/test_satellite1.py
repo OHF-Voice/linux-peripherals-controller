@@ -10,7 +10,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from linux_peripherals_controller.appearance import Color
-from linux_peripherals_controller.button_roles import ButtonRole
+from linux_peripherals_controller.button_actions import PressAction, PressActions
 from linux_peripherals_controller.device_config import DeviceConfig
 from linux_peripherals_controller.device_setup import resolve_device
 from linux_peripherals_controller.device_types import SensorKind
@@ -223,10 +223,10 @@ class TestDevice:
     def test_device_type(self):
         device_type = get_device_type("satellite1")
         assert device_type.leds.count == 24
-        assert [(b.name, b.role, b.pin) for b in device_type.buttons] == [
-            ("action", ButtonRole.ACTION, None),
-            ("volume_up", ButtonRole.VOLUME_UP, None),
-            ("volume_down", ButtonRole.VOLUME_DOWN, None),
+        assert [(b.name, b.actions, b.pin) for b in device_type.buttons] == [
+            ("action", PressActions(single=PressAction.CONTEXT), None),
+            ("volume_up", PressActions(single=PressAction.VOLUME_UP), None),
+            ("volume_down", PressActions(single=PressAction.VOLUME_DOWN), None),
         ]
         assert [(s.name, s.kind, s.unit, s.device_class, s.diagnostic, s.interval) for s in device_type.sensors] == [
             ("temperature", SensorKind.NUMBER, "°C", "temperature", False, 60.0),

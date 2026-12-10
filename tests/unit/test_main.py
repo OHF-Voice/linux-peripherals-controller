@@ -98,7 +98,7 @@ def test_missing_device_configuration_file_exits(tmp_path, caplog):
 
 def test_valid_device_configuration_is_accepted(tmp_path):
     config = tmp_path / "device.toml"
-    config.write_text('brightness = 0.5\n[buttons.button]\nrole = "mute"\n', encoding="utf-8")
+    config.write_text('brightness = 0.5\n[buttons.button]\nsingle = "mute"\n', encoding="utf-8")
     controller = run_without_connecting(DEVICE + ["--device-config", str(config)])
     controller.assert_called_once()
 

@@ -51,7 +51,7 @@ What LPC controls is chosen by the **device type** (`--device-type`, for example
 | Layer | Who writes it | Contains |
 |-------|---------------|----------|
 | **Device type** (profile) | Shipped with LPC | How the device is driven (LED chip, number and layout of LEDs, buttons and their pins, sensors) and which [functions](#functions) it offers. It may replace the default patterns and colors with its own. |
-| **Device configuration** | The user (`--device-config`, a TOML file) | Settings of this one device: pins that differ, which function a button has, brightness, and colors or patterns that replace those of the device type. |
+| **Device configuration** | The user (`--device-config`, a TOML file) | Settings of this one device: pins that differ, which actions a button has, brightness, and colors or patterns that replace those of the device type. |
 
 For every setting the most specific layer wins:
 
@@ -61,7 +61,7 @@ built-in defaults  <  device type  <  device configuration
 
 Everything is optional in the device configuration. An empty or missing file means the device type as shipped.
 
-Device types: ReSpeaker 2mic HAT v1 and v2.0, ReSpeaker 4mic HAT, ReSpeaker USB Mic Array v2.0 (XVF3000), Jabra Speak 410, Satellite1 HAT (see [configuration.md](configuration.md#device-types)). Every device type is one file in `linux_peripherals_controller/devices/`, named like the device type. The file describes the hardware and runs it. What most devices need is done the same way for all of them (LEDs that show the patterns, GPIO buttons whose role decides what a press does), and a device file can do something of its own instead: other LEDs (the Jabra shows fixed LED states instead of colors), other buttons (the Jabra reads its buttons over USB), or another function for a press. Such a device file keeps the rules of this page: every press is reported to Home Assistant, and nothing goes to LVA while the child lock is on. More device types are added as new files, without a change to the rest of LPC.
+Device types: ReSpeaker 2mic HAT v1 and v2.0, ReSpeaker 4mic HAT, ReSpeaker USB Mic Array v2.0 (XVF3000), Jabra Speak 410, Satellite1 HAT (see [configuration.md](configuration.md#device-types)). Every device type is one file in `linux_peripherals_controller/devices/`, named like the device type. The file describes the hardware and runs it. What most devices need is done the same way for all of them (LEDs that show the patterns, GPIO buttons whose actions decide what a press does), and a device file can do something of its own instead: other LEDs (the Jabra shows fixed LED states instead of colors), other buttons (the Jabra reads its buttons over USB), or another function for a press. Such a device file keeps the rules of this page: every press is reported to Home Assistant, and nothing goes to LVA while the child lock is on. More device types are added as new files, without a change to the rest of LPC.
 
 **Without the hardware.** `--simulate-hardware` opens no hardware: the LEDs are only logged at debug level and no button can be pressed. Everything else (LVA, Home Assistant) works as with the device.
 
@@ -73,7 +73,7 @@ The device is controlled at the top by **functions**. A function says *what* hap
 
 Below a function sit **patterns** (how LEDs move: `solid`, `pulse`, `spin`, `progress`, `blink`, see [Patterns](#patterns)) and **colors** (a color per function). Both are predefined as well. A device type or the device configuration can replace the pattern or the colors of a function, or leave the function out, if the hardware cannot do it.
 
-A device type states which functions it supports. LEDs show only the functions of the device, and a button can only be given a function the device supports.
+A device type states which functions it supports. LEDs show only the functions of the device.
 
 ---
 
@@ -150,24 +150,38 @@ LPC detects the press type of every button itself, with the timing of the Home A
 
 A GPIO button ignores further changes for 30 ms after a change (debounce). The call button of the Jabra Speak 410 and the buttons of the Satellite1 HAT only report that they were pressed, not how long, so they only know single, double and triple presses (a held volume button of the Satellite1 does not repeat). Right after its mute button the Jabra reports a call button press that nobody made: such a press within 1 s after the mute button is ignored, unless the Jabra reports it as the end of a call.
 
-### Roles
+### Actions
 
-Every button has a **role**. The device type gives each button a default role, and the device configuration can change it.
+Every button has an **action** for each press type (single, double, triple, long). The device type gives the default actions, and the device configuration can change each of them, see [configuration.md](configuration.md#device-configuration).
 
-| Role | What a press does |
-|------|-------------------|
-| `action` | Controls the assistant by its state, see below. |
-| `volume_up`, `volume_down` | Sends `volume_up` / `volume_down` to LVA. Held down, it repeats after 0.5 s every 0.25 s until the button is released. Held for 1 s, it is also a long press (see below). |
+| Action | What the press does |
+|--------|---------------------|
+| `context` | Controls the assistant by its state, see below. |
+| `listening_start`, `listening_stop` | Sends the command to LVA. |
 | `mute` | Toggles the microphone mute (`muted_on` / `muted_off`). |
-| `user` | Has no function. The press is only reported (to Home Assistant, as for every button) and sent to LVA for its sound. |
+| `volume_up`, `volume_down`, `volume_silent` | Sends the command to LVA. |
+| `timer_stop` | Sends `timer_stop` to LVA. |
+| `none` | Nothing goes to LVA. |
 
-For the roles other than `user` only the **single press** has an effect.
+**Default actions.** Only the single press has an action by default, double, triple and long press have `none`:
 
-**Every press is reported to Home Assistant.** Every button, whatever its role, reports every press (single, double, triple and long) to Home Assistant, see [Home Assistant](#home-assistant). This does not depend on LVA (connected or not), on the child lock or on the function of the button. The `repeat` of a volume button is not a press and is not reported. A volume button that is held for 1 s also reports one `long` press while it goes on repeating.
+| Device type | Button | Single press |
+|-------------|--------|--------------|
+| `respeaker_2mic_v1`, `respeaker_2mic_v2` | `button` | `context` |
+| `jabra_speak_410` | `call` | `context` |
+| `jabra_speak_410` | `mute` | `mute` |
+| `jabra_speak_410`, `satellite1` | `volume_up`, `volume_down` | `volume_up`, `volume_down` |
+| `satellite1` | `action` | `context` |
 
-**The `action` role.** One button does the sensible thing for what the assistant is doing right now:
+The microphone mute switch of the Satellite1 HAT is not a button, see [Hardware mute](#hardware-mute).
 
-| State of the assistant | Single press |
+**Holding a volume button.** A button whose single press is `volume_up` or `volume_down` and whose long press is `none` repeats that action while it is held: after 0.5 s, every 0.25 s until the button is released. Held for 1 s, it is also a long press. With an action on the long press, the button does not repeat.
+
+**Every press is reported to Home Assistant.** Every button, whatever its actions, reports every press (single, double, triple and long) to Home Assistant, see [Home Assistant](#home-assistant). This does not depend on LVA (connected or not), on the child lock or on the action. The `repeat` of a volume button is not a press and is not reported.
+
+**The `context` action.** One press does the sensible thing for what the assistant is doing right now:
+
+| State of the assistant | What is sent |
 |------------------------|--------------|
 | A timer rings | `timer_stop` |
 | `listening`, `speech_detected`, `thinking`, `tts` or `announce` | `listening_stop` |
@@ -175,7 +189,7 @@ For the roles other than `user` only the **single press** has an effect.
 
 The state comes from LVA. Without a connection to LVA, a press does nothing towards LVA and is logged. The report to Home Assistant does not depend on it, see above.
 
-**Button sounds.** Every press of a button is also sent to LVA as `button_pressed` with its press type, so LVA plays the sound for it (double, triple and long press; a single press has none). This applies to all roles. It is not sent while the child lock is on or LVA is not connected.
+**No button sounds.** LPC does not send `button_pressed`, so LVA plays no sound for a double, triple or long press of a button of LPC.
 
 **Volume sounds.** A volume change by `volume_up` or `volume_down` plays a short step sound in LVA. At the limit (`volume_up` at 100 %, `volume_down` at 0 %) nothing changes and a different short sound (the limit) plays.
 
@@ -185,7 +199,7 @@ The state comes from LVA. Without a connection to LVA, a press does nothing towa
 
 The child lock is a switch in Home Assistant (`Child lock`). While it is on:
 
-- No button sends anything to LVA: no function (start listening, stop, mute, volume, timer stop) and no `button_pressed` for the sound. The child lock only concerns LVA.
+- No button sends anything to LVA, whatever its actions. The child lock only concerns LVA.
 - Every press is still reported to Home Assistant.
 - The LEDs and everything that comes from LVA or Home Assistant are not affected.
 
@@ -244,7 +258,7 @@ Home Assistant knows an ESPHome device by its MAC address and keeps only one dev
 | Entity | Type | Notes |
 |--------|------|-------|
 | `LED` | Light | On/off, color and brightness. Only if the device has LEDs. |
-| `<Button name>` | Event | One per button, whatever its role. Event types `single_press`, `double_press`, `triple_press`, `long_press`. |
+| `<Button name>` | Event | One per button, whatever its actions. Event types `single_press`, `double_press`, `triple_press`, `long_press`. |
 | `Child lock` | Switch | See [Child lock](#child-lock). |
 | `Hardware mute` | Switch or binary sensor | Only for a device with a hardware mute: a switch if it is `changeable`, a binary sensor (status only) if it is `read_only`. See [Hardware mute](#hardware-mute). |
 | `<Sensor name>` | Sensor, text sensor or binary sensor | One per sensor of the device type, see [Sensors](#sensors). |
@@ -266,7 +280,7 @@ LPC connects to `ws://<--lva-host>:<--lva-port>/v2`, the [peripheral API version
 | LVA event | Effect in LPC |
 |-----------|---------------|
 | `lva_status` | Every status but `connected` (`starting`, `started`, `disconnected`: LVA is not connected to Home Assistant) shows `no_home_assistant`, unless a timer rings. Before the first `lva_status`, `no_connection` is shown. |
-| `state` | `wake_word`, `listening`, `thinking`, `tts`, `announce` show the matching function. `speech_detected` (Home Assistant hears speech) shows `listening`. `pipeline_error` shows `pipeline_error` for a short time, LVA sends `idle` right after it. `wake_word_rejected` works the same way and shows `wake_word_rejected`. `idle` shows none. The `action` role uses the state. |
+| `state` | `wake_word`, `listening`, `thinking`, `tts`, `announce` show the matching function. `speech_detected` (Home Assistant hears speech) shows `listening`. `pipeline_error` shows `pipeline_error` for a short time, LVA sends `idle` right after it. `wake_word_rejected` works the same way and shows `wake_word_rejected`. `idle` shows none. The `context` action uses the state. |
 | `mute_status` | `muted` function (`status` is `muted` or `unmuted`). |
 | `volume_status` | `volume` function, with the volume as the amount shown. Not shown for the first value after a connect. |
 | `timer_status` | `active` shows `timer_active`, `ringing` shows `timer_ringing`. `paused` (only paused timers left) shows none. `idle` with `auto_stopped: true` (the last ringing timer stopped on its own) shows `timer_timeout`. It describes the timer that LVA shows: a ringing one, else the one that counts down and ends first, else a paused one. |
@@ -294,7 +308,7 @@ Any other command is ignored and logged.
 
 LPC keeps its own status and logs every change (`Peripheral status: started -> connected`): `starting` until it is connected to LVA for the first time, `started` right after a (re)connect, `connected` once it has reported everything that follows a connect (the hardware mute), `disconnected` when the connection to LVA is lost. It reports `started` and `connected` to LVA with the event `peripheral_status` (status handshake of the [peripheral API version 2](https://github.com/OHF-Voice/linux-voice-assistant/blob/main/docs/peripheral_api/v2.md#status-handshake)); `disconnected` cannot be sent because the connection is gone. If the messages after a connect cannot be sent, the status stays `started` until the next reconnect. LVA only logs the status; what LPC shows does not depend on it.
 
-**Commands from LPC to LVA** (what buttons do), as described for the roles above:
+**Commands from LPC to LVA** (what buttons do), as described for the actions above:
 
 | LPC command | Data | Sent when |
 |-------------|------|-----------|
@@ -302,9 +316,9 @@ LPC keeps its own status and logs every change (`Peripheral status: started -> c
 | `listening_stop` | none | A button stops the reply, the announcement and the pipeline. |
 | `muted_on`, `muted_off` | none | A button mutes or unmutes the microphone of LVA. |
 | `volume_up`, `volume_down` | none | A button changes the volume. |
-| `volume_set`, `volume_silent` | `{"volume": int}` for `volume_set`, otherwise none | No button uses them yet. |
+| `volume_silent` | none | A button sets the volume to 0. |
+| `volume_set` | `{"volume": int}` | No action uses it. |
 | `timer_stop` | none | A button stops all ringing timers, also while LVA is not connected to Home Assistant. |
-| `button_pressed` | `{"press": "single" \| "double" \| "triple" \| "long"}` | Every press, so LVA plays the button sound. Only the press type is sent, not which button. |
 
 Nothing else is sent. A message is dropped and logged when LVA is not connected. That never changes what is reported to Home Assistant.
 

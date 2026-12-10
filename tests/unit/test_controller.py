@@ -412,17 +412,17 @@ class TestStatusAndSending:
             return True
 
         controller._bridge.send_message = send  # pylint: disable=protected-access
-        controller.send_messages((LvaMessage("listening_start"), LvaMessage("button_pressed", {"press": "single"})))
+        controller.send_messages((LvaMessage("listening_start"), LvaMessage("volume_set", {"volume": 40})))
         await asyncio.sleep(0)
         await asyncio.sleep(0)
-        assert sent == [("listening_start", None), ("button_pressed", {"press": "single"})]
+        assert sent == [("listening_start", None), ("volume_set", {"volume": 40})]
 
     @pytest.mark.asyncio
     async def test_send_stops_at_the_first_message_that_could_not_be_sent(self):
         controller, _ = make_controller()
         bridge_send = AsyncMock(return_value=False)
         controller._bridge.send_message = bridge_send  # pylint: disable=protected-access
-        controller.send_messages((LvaMessage("volume_up"), LvaMessage("button_pressed", {"press": "single"})))
+        controller.send_messages((LvaMessage("volume_up"), LvaMessage("listening_start")))
         await asyncio.sleep(0)
         await asyncio.sleep(0)
         bridge_send.assert_awaited_once_with("volume_up", None)

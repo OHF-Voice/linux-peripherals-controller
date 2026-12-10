@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from ..button_roles import ButtonRole
+from ..button_actions import PressAction, PressActions
 from ..device_setup import ResolvedDevice
 from ..device_types import ButtonSpec, ControlSpec, DeviceType, LedSpec, SensorKind, SensorSpec
 from ..drivers import Drivers, LedStrip
@@ -33,9 +33,9 @@ DEVICE_TYPE = DeviceType(
     description="Satellite1 HAT through satellite1d: 24 LEDs, action and volume buttons, sensors, microphone mute switch",
     leds=LedSpec("satellite1d", 24),
     buttons=(
-        ButtonSpec("action", ButtonRole.ACTION),
-        ButtonSpec("volume_up", ButtonRole.VOLUME_UP),
-        ButtonSpec("volume_down", ButtonRole.VOLUME_DOWN),
+        ButtonSpec("action", PressActions(single=PressAction.CONTEXT)),
+        ButtonSpec("volume_up", PressActions(single=PressAction.VOLUME_UP)),
+        ButtonSpec("volume_down", PressActions(single=PressAction.VOLUME_DOWN)),
     ),
     sensors=(
         SensorSpec("temperature", SENSOR_INTERVAL_SECONDS, "°C", "temperature"),

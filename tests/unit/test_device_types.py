@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from linux_peripherals_controller import devices
-from linux_peripherals_controller.button_roles import ButtonRole
+from linux_peripherals_controller.button_actions import PressAction, PressActions
 from linux_peripherals_controller.device_types import UnknownDeviceType
 from linux_peripherals_controller.devices import DEVICE_FILES, DEVICE_TYPES, get_device_type, known_device_types
 from linux_peripherals_controller.display import DisplayFunction
@@ -45,10 +45,10 @@ class TestRegistry:
 
 class TestEveryDeviceType:
     @pytest.mark.parametrize("name", sorted(DEVICE_TYPES))
-    def test_buttons_have_unique_names_and_valid_roles(self, name):
+    def test_buttons_have_unique_names_and_actions(self, name):
         buttons = DEVICE_TYPES[name].buttons
         assert len({b.name for b in buttons}) == len(buttons)
-        assert all(isinstance(b.role, ButtonRole) for b in buttons)
+        assert all(isinstance(b.actions, PressActions) for b in buttons)
 
     @pytest.mark.parametrize("name", sorted(DEVICE_TYPES))
     def test_sensors_have_unique_names_and_positive_intervals(self, name):
@@ -79,7 +79,7 @@ class TestHardware:
     def test_respeaker_2mic(self, name):
         device_type = get_device_type(name)
         assert (device_type.leds.driver, device_type.leds.count) == ("apa102", 3)
-        assert [(b.name, b.role, b.pin) for b in device_type.buttons] == [("button", ButtonRole.ACTION, 17)]
+        assert [(b.name, b.actions, b.pin) for b in device_type.buttons] == [("button", PressActions(single=PressAction.CONTEXT), 17)]
 
     def test_respeaker_4mic(self):
         device_type = get_device_type("respeaker_4mic")
@@ -94,11 +94,11 @@ class TestHardware:
     def test_jabra_speak_410(self):
         device_type = get_device_type("jabra_speak_410")
         assert device_type.leds is None
-        assert [(b.name, b.role, b.pin) for b in device_type.buttons] == [
-            ("call", ButtonRole.ACTION, None),
-            ("mute", ButtonRole.MUTE, None),
-            ("volume_up", ButtonRole.VOLUME_UP, None),
-            ("volume_down", ButtonRole.VOLUME_DOWN, None),
+        assert [(b.name, b.actions, b.pin) for b in device_type.buttons] == [
+            ("call", PressActions(single=PressAction.CONTEXT), None),
+            ("mute", PressActions(single=PressAction.MUTE), None),
+            ("volume_up", PressActions(single=PressAction.VOLUME_UP), None),
+            ("volume_down", PressActions(single=PressAction.VOLUME_DOWN), None),
         ]
 
     @pytest.mark.parametrize("name", sorted(DEVICE_TYPES))

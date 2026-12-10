@@ -3,7 +3,7 @@
 import pytest
 
 from linux_peripherals_controller.appearance import Color, PatternName
-from linux_peripherals_controller.button_roles import ButtonRole
+from linux_peripherals_controller.button_actions import PressAction
 from linux_peripherals_controller.device_config import ButtonConfig, DeviceConfig, DeviceConfigError, SensorConfig, load_device_config, parse_device_config
 from linux_peripherals_controller.display import DisplayFunction
 
@@ -11,7 +11,8 @@ FULL = """
 brightness = 0.5
 
 [buttons.button]
-role = "mute"
+single = "context"
+double = "mute"
 pin = 26
 
 [colors]
@@ -43,14 +44,14 @@ class TestValidConfig:
     def test_everything_is_read(self):
         config = parse(FULL)
         assert config.brightness == 0.5
-        assert config.buttons == {"button": ButtonConfig(ButtonRole.MUTE, 26)}
+        assert config.buttons == {"button": ButtonConfig({"single": PressAction.CONTEXT, "double": PressAction.MUTE}, 26)}
         assert config.colors == {DisplayFunction.LISTENING: Color(0, 0, 255), DisplayFunction.MUTED: Color(255, 0, 0)}
         assert config.patterns == {DisplayFunction.LISTENING: PatternName.PULSE}
         assert config.sensors == {"temperature": SensorConfig(60.0)}
 
     def test_values_that_are_left_out_stay_none(self):
         config = parse("[buttons.button]\n")
-        assert config.buttons["button"] == ButtonConfig(None, None)
+        assert config.buttons["button"] == ButtonConfig({}, None)
         assert config.brightness is None
 
     @pytest.mark.parametrize("text,expected", [("0", 0.0), ("1", 1.0), ("0.25", 0.25)])
@@ -102,10 +103,13 @@ class TestErrors:
     def test_unknown_key_of_a_button(self):
         assert "buttons.button.colour: unknown key" in error_of("[buttons.button]\ncolour = 1")
 
-    def test_unknown_role(self):
-        message = error_of('[buttons.button]\nrole = "jump"')
-        assert "buttons.button.role: 'jump' is not a role" in message
-        assert "action" in message
+    def test_unknown_action(self):
+        message = error_of('[buttons.button]\ndouble = "jump"')
+        assert "buttons.button.double: 'jump' is not an action" in message
+        assert "context" in message
+
+    def test_a_role_is_refused_with_what_replaces_it(self):
+        assert "buttons.button.role: roles were replaced by an action per press type (single, double, triple, long)" in error_of('[buttons.button]\nrole = "mute"')
 
     def test_report_to_ha_is_not_a_setting_because_every_press_is_reported(self):
         assert "buttons.button.report_to_ha: unknown key" in error_of("[buttons.button]\nreport_to_ha = true")
